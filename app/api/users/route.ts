@@ -219,6 +219,9 @@ export async function POST(req: NextRequest) {
                 rubroComercio,
                 nombreComercio: body.nombreComercio ? String(body.nombreComercio).trim() : null,
                 paraCorte: body.paraCorte === true || body.paraCorte === "true",
+                fechaCorte: (body.paraCorte === true || body.paraCorte === "true")
+                    ? (body.fechaCorte ? new Date(body.fechaCorte) : new Date())
+                    : null,
                 cuadrillas: cuadrillaIds.length > 0 ? {
                     connect: cuadrillaIds.map((id) => ({ id }))
                 } : undefined,
@@ -404,6 +407,11 @@ export async function PUT(req: NextRequest) {
                 rubroComercio: rubroComercioUpdate,
                 nombreComercio: body.nombreComercio !== undefined ? (body.nombreComercio ? String(body.nombreComercio).trim() : null) : undefined,
                 paraCorte: body.paraCorte !== undefined ? (body.paraCorte === true || body.paraCorte === "true") : undefined,
+                fechaCorte: body.fechaCorte !== undefined
+                    ? (body.fechaCorte ? new Date(body.fechaCorte) : null)
+                    : (body.paraCorte !== undefined
+                        ? (body.paraCorte === true || body.paraCorte === "true" ? new Date() : null)
+                        : undefined),
             },
             include: {
                 cuadrillas: true,

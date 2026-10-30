@@ -95,6 +95,7 @@ export const UsuarioScalarFieldEnum = {
   esDepartamento: 'esDepartamento',
   idEstadoDepto: 'idEstadoDepto',
   paraCorte: 'paraCorte',
+  fechaCorte: 'fechaCorte',
   completado: 'completado',
   rubroComercio: 'rubroComercio',
   idRubro: 'idRubro',

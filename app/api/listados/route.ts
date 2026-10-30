@@ -40,6 +40,7 @@ export async function GET(req: NextRequest) {
                 longitud: true,
                 maps: true,
                 paraCorte: true,
+                fechaCorte: true,
                 completado: true,
               },
             },

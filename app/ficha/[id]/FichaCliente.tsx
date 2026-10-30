@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { formatFechaImagen } from "@/lib/imageUtils";
+import { parsearObservaciones } from "@/lib/observaciones";
 
 interface ImagenItem {
   id: number;
@@ -406,14 +407,51 @@ export default function FichaCliente({
                 </div>
               )}
 
-              {usuario.observaciones && (
-                <div style={{ marginTop: "6px", paddingTop: "10px", borderTop: "1px dashed #cbd5e1" }}>
-                  <div style={{ color: "#64748b", fontSize: "12px", fontWeight: "700", marginBottom: "4px" }}>Observaciones Técnicas:</div>
-                  <div style={{ color: "#334155", fontSize: "13.5px", fontStyle: "italic", background: "#ffffff", padding: "10px 12px", borderRadius: "8px", border: "1px solid #e2e8f0" }}>
-                    {usuario.observaciones}
+              {usuario.observaciones && (() => {
+                const parsed = parsearObservaciones(usuario.observaciones);
+                return (
+                  <div style={{ marginTop: "6px", paddingTop: "10px", borderTop: "1px dashed #cbd5e1" }}>
+                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "6px" }}>
+                      <span style={{ color: "#64748b", fontSize: "12px", fontWeight: "700" }}>Observaciones Técnicas:</span>
+                      <span style={{ fontSize: "11px", color: "#64748b", background: "#f1f5f9", padding: "2px 8px", borderRadius: "12px", fontWeight: 600 }}>
+                        {parsed.length} {parsed.length === 1 ? "observación" : "observaciones"} (más nueva primero)
+                      </span>
+                    </div>
+                    {parsed.length > 0 ? (
+                      <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
+                        {parsed.map((obs, idx) => (
+                          <div
+                            key={obs.id || idx}
+                            style={{
+                              background: idx === 0 ? "#f8fafc" : "#ffffff",
+                              padding: "10px 12px",
+                              borderRadius: "8px",
+                              border: idx === 0 ? "1.5px solid #cbd5e1" : "1px solid #e2e8f0",
+                              boxShadow: "0 1px 2px rgba(0,0,0,0.03)",
+                            }}
+                          >
+                            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "4px" }}>
+                              <span style={{ fontSize: "11px", fontWeight: 700, color: idx === 0 ? "#2563eb" : "#64748b" }}>
+                                {idx === 0 ? "⭐ Obs más reciente" : `Obs #${idx + 1}`}
+                              </span>
+                              <span style={{ fontSize: "11.5px", fontWeight: 600, color: "#475569" }}>
+                                📅 {obs.fecha}
+                              </span>
+                            </div>
+                            <div style={{ color: "#334155", fontSize: "13px", lineHeight: "1.4" }}>
+                              {obs.texto}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    ) : (
+                      <div style={{ color: "#334155", fontSize: "13.5px", fontStyle: "italic", background: "#ffffff", padding: "10px 12px", borderRadius: "8px", border: "1px solid #e2e8f0" }}>
+                        {usuario.observaciones}
+                      </div>
+                    )}
                   </div>
-                </div>
-              )}
+                );
+              })()}
             </div>
 
             {/* BOTONES DE ACCIÓN */}

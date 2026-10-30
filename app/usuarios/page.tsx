@@ -51,7 +51,22 @@ export interface UsuarioItem {
   tarifa?: CatalogoItem | null;
   imagenes?: ImagenItem[];
   paraCorte?: boolean;
+  fechaCorte?: string | Date | null;
   completado?: boolean;
+}
+
+function formatearFechaCorte(fecha?: string | Date | null): string {
+  if (!fecha) return "";
+  try {
+    const d = new Date(fecha);
+    if (isNaN(d.getTime())) return "";
+    const dia = String(d.getDate()).padStart(2, "0");
+    const mes = String(d.getMonth() + 1).padStart(2, "0");
+    const anio = d.getFullYear();
+    return `${dia}/${mes}/${anio}`;
+  } catch {
+    return "";
+  }
 }
 
 function getEstadoBadgeInfo(estado?: CatalogoItem | null) {
@@ -186,6 +201,13 @@ const COLUMNAS_EXPORTAR: ColumnaExportItem[] = [
     default: true,
     getValue: (u) => (u.paraCorte ? "SÍ" : "NO")
   },
+  {
+    id: "fechaCorte",
+    label: "Fecha Para Corte",
+    grupo: "Estado y Gestión",
+    default: true,
+    getValue: (u) => (u.paraCorte && u.fechaCorte ? formatearFechaCorte(u.fechaCorte) : "")
+  },
 
   // Geolocalización
   { id: "geolocalizado", label: "Geolocalizado (SÍ/NO)", grupo: "Geolocalización", default: true, getValue: (u) => (u.latitud && u.longitud) ? "SÍ" : "NO (Sin Maps)" },
@@ -253,6 +275,8 @@ export default function Home() {
   const [searchDepto, setSearchDepto] = useState("");
   const [searchUbicacion, setSearchUbicacion] = useState(""); // "" | "con_geo" | "sin_geo"
   const [searchParaCorte, setSearchParaCorte] = useState(""); // "" | "si" | "no"
+  const [searchFechaCorteDesde, setSearchFechaCorteDesde] = useState("");
+  const [searchFechaCorteHasta, setSearchFechaCorteHasta] = useState("");
 
   // Filtros con soporte para múltiples valores simultáneos
   const [filtrosEstados, setFiltrosEstados] = useState<string[]>([]);
@@ -484,8 +508,7 @@ export default function Home() {
 
       setShowModalExport(false);
       toast.success(
-        `Planilla descargada con ${filteredUsers.length} usuarios y ${colsToExport.length} características${
-          pintarFilasPorEstado ? " coloreadas según su estado" : ""
+        `Planilla descargada con ${filteredUsers.length} usuarios y ${colsToExport.length} características${pintarFilasPorEstado ? " coloreadas según su estado" : ""
         }.`
       );
     } catch (error) {
@@ -646,9 +669,10 @@ export default function Home() {
 
   const handleToggleParaCorte = async (usuarioId: number, estadoActual: boolean) => {
     const nuevoEstado = !estadoActual;
+    const ahoraIso = new Date().toISOString();
     // Actualización optimista inmediata en la UI
     setAllUsers((prev) =>
-      prev.map((u) => (u.id === usuarioId ? { ...u, paraCorte: nuevoEstado } : u))
+      prev.map((u) => (u.id === usuarioId ? { ...u, paraCorte: nuevoEstado, fechaCorte: nuevoEstado ? ahoraIso : null } : u))
     );
 
     try {
@@ -796,6 +820,10 @@ export default function Home() {
       case "paraCorte":
         setSearchParaCorte(valorNuevoFiltro);
         break;
+      case "fechaCorte":
+        setSearchFechaCorteDesde(valorNuevoFiltro);
+        setSearchFechaCorteHasta(valorNuevoFiltro);
+        break;
     }
     setValorNuevoFiltro("");
     setCaracteristicaSeleccionada("");
@@ -818,6 +846,8 @@ export default function Home() {
     setSearchDepto("");
     setSearchUbicacion("");
     setSearchParaCorte("");
+    setSearchFechaCorteDesde("");
+    setSearchFechaCorteHasta("");
     setFiltrosEstados([]);
     setFiltrosDomicilios([]);
     setFiltrosRutas([]);
@@ -966,6 +996,19 @@ export default function Home() {
       if (user.latitud && user.longitud) return false;
     }
 
+    // Filtro por fecha en la que se puso para corte
+    if (searchFechaCorteDesde || searchFechaCorteHasta) {
+      if (!user.paraCorte || !user.fechaCorte) return false;
+      const cDate = new Date(user.fechaCorte);
+      const yyyy = cDate.getFullYear();
+      const mm = String(cDate.getMonth() + 1).padStart(2, "0");
+      const dd = String(cDate.getDate()).padStart(2, "0");
+      const userDateStr = `${yyyy}-${mm}-${dd}`;
+
+      if (searchFechaCorteDesde && userDateStr < searchFechaCorteDesde) return false;
+      if (searchFechaCorteHasta && userDateStr > searchFechaCorteHasta) return false;
+    }
+
     // Filtro por condición Para Corte (Sí / No)
     if (searchParaCorte === "si" && !user.paraCorte) return false;
     if (searchParaCorte === "no" && user.paraCorte) return false;
@@ -1094,10 +1137,10 @@ export default function Home() {
               title="Exportar usuarios filtrados a Excel"
             >
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6z" fill="#ffffff" fillOpacity="0.25"/>
-                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6z" stroke="#ffffff" strokeWidth="2"/>
-                <path d="M14 2v6h6" stroke="#ffffff" strokeWidth="2"/>
-                <path d="M9.5 12.5l5 5M14.5 12.5l-5 5" stroke="#ffffff" strokeWidth="2.2" strokeLinecap="round"/>
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6z" fill="#ffffff" fillOpacity="0.25" />
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6z" stroke="#ffffff" strokeWidth="2" />
+                <path d="M14 2v6h6" stroke="#ffffff" strokeWidth="2" />
+                <path d="M9.5 12.5l5 5M14.5 12.5l-5 5" stroke="#ffffff" strokeWidth="2.2" strokeLinecap="round" />
               </svg>
               <span>Exportar Excel</span>
             </button>
@@ -1313,6 +1356,7 @@ export default function Home() {
                     <option value="ubicacion">📍 Geolocalización / Maps</option>
                     <option value="estadoVto">📅 Estado Fecha Vencimiento</option>
                     <option value="paraCorte">✂️ Condición Para Corte</option>
+                    <option value="fechaCorte">📅 Fecha Para Corte</option>
                   </select>
                 </div>
 
@@ -1492,6 +1536,16 @@ export default function Home() {
                         <option value="vigentes">✓ Vigentes / Al día</option>
                         <option value="sin_fecha">— Sin Fecha Asignada</option>
                       </select>
+                    )}
+
+                                        {caracteristicaSeleccionada === "fechaCorte" && (
+                      <input
+                        type="date"
+                        className="search-input"
+                        value={valorNuevoFiltro}
+                        onChange={(e) => setValorNuevoFiltro(e.target.value)}
+                        autoFocus
+                      />
                     )}
 
                     {caracteristicaSeleccionada === "paraCorte" && (
@@ -2356,6 +2410,70 @@ export default function Home() {
                   </svg>
                 </div>
               </div>
+
+{/* Filtro: Fecha Corte Desde */}
+              <div className={`filtro-field ${searchFechaCorteDesde ? "has-value" : ""}`} style={searchFechaCorteDesde ? { borderColor: "#ef4444" } : undefined}>
+                <label htmlFor="filtro-input-fechacortedesde">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="#dc2626" strokeWidth="2">
+                    <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+                    <line x1="16" y1="2" x2="16" y2="6" />
+                    <line x1="8" y1="2" x2="8" y2="6" />
+                    <line x1="3" y1="10" x2="21" y2="10" />
+                  </svg>
+                  <span style={{ color: "#dc2626", fontWeight: 700 }}>Corte Desde</span>
+                </label>
+                <div className="filtro-input-wrap">
+                  <input
+                    id="filtro-input-fechacortedesde"
+                    className="search-input"
+                    type="date"
+                    value={searchFechaCorteDesde}
+                    onChange={(e) => setSearchFechaCorteDesde(e.target.value)}
+                  />
+                  {searchFechaCorteDesde && (
+                    <button
+                      type="button"
+                      className="btn-field-clear"
+                      onClick={() => setSearchFechaCorteDesde("")}
+                      aria-label="Limpiar fecha corte desde"
+                    >
+                      ✕
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              {/* Filtro: Fecha Corte Hasta */}
+              <div className={`filtro-field ${searchFechaCorteHasta ? "has-value" : ""}`} style={searchFechaCorteHasta ? { borderColor: "#ef4444" } : undefined}>
+                <label htmlFor="filtro-input-fechacortehasta">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="#dc2626" strokeWidth="2">
+                    <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+                    <line x1="16" y1="2" x2="16" y2="6" />
+                    <line x1="8" y1="2" x2="8" y2="6" />
+                    <line x1="3" y1="10" x2="21" y2="10" />
+                  </svg>
+                  <span style={{ color: "#dc2626", fontWeight: 700 }}>Corte Hasta</span>
+                </label>
+                <div className="filtro-input-wrap">
+                  <input
+                    id="filtro-input-fechacortehasta"
+                    className="search-input"
+                    type="date"
+                    value={searchFechaCorteHasta}
+                    onChange={(e) => setSearchFechaCorteHasta(e.target.value)}
+                  />
+                  {searchFechaCorteHasta && (
+                    <button
+                      type="button"
+                      className="btn-field-clear"
+                      onClick={() => setSearchFechaCorteHasta("")}
+                      aria-label="Limpiar fecha corte hasta"
+                    >
+                      ✕
+                    </button>
+                  )}
+                </div>
+              </div>
             </div>
 
             <div className="filtros-footer">
@@ -2510,8 +2628,8 @@ export default function Home() {
                       {searchDepto === "si"
                         ? "Edificios/Deptos"
                         : searchDepto === "no"
-                        ? "Casas/Particulares"
-                        : OPCIONES_DEPARTAMENTO.find((o) => String(o.id) === searchDepto)?.nombre || searchDepto}
+                          ? "Casas/Particulares"
+                          : OPCIONES_DEPARTAMENTO.find((o) => String(o.id) === searchDepto)?.nombre || searchDepto}
                     </strong>
                     <button type="button" onClick={() => setSearchDepto("")} title="Quitar filtro">×</button>
                   </span>
@@ -2524,10 +2642,10 @@ export default function Home() {
                       {searchEstadoVto === "vencidas"
                         ? "Vencidas"
                         : searchEstadoVto === "por_vencer"
-                        ? "Por vencer"
-                        : searchEstadoVto === "vigentes"
-                        ? "Vigentes"
-                        : "Sin fecha"}
+                          ? "Por vencer"
+                          : searchEstadoVto === "vigentes"
+                            ? "Vigentes"
+                            : "Sin fecha"}
                     </strong>
                     <button type="button" onClick={() => setSearchEstadoVto("")} title="Quitar filtro">×</button>
                   </span>
@@ -2552,6 +2670,22 @@ export default function Home() {
                       {searchUbicacion === "con_geo" ? "📍 Con Maps" : "⚠️ Sin Maps (No encontrado)"}
                     </strong>
                     <button type="button" onClick={() => setSearchUbicacion("")} title="Quitar filtro">×</button>
+                  </span>
+                )}
+
+                                {/* Fecha Corte Desde */}
+                {searchFechaCorteDesde && (
+                  <span className="filtro-chip" style={{ background: "#fee2e2", borderColor: "#f87171", color: "#b91c1c" }}>
+                    Corte Desde: <strong>{searchFechaCorteDesde.split("-").reverse().join("/")}</strong>
+                    <button type="button" onClick={() => setSearchFechaCorteDesde("")} title="Quitar filtro">×</button>
+                  </span>
+                )}
+
+                {/* Fecha Corte Hasta */}
+                {searchFechaCorteHasta && (
+                  <span className="filtro-chip" style={{ background: "#fee2e2", borderColor: "#f87171", color: "#b91c1c" }}>
+                    Corte Hasta: <strong>{searchFechaCorteHasta.split("-").reverse().join("/")}</strong>
+                    <button type="button" onClick={() => setSearchFechaCorteHasta("")} title="Quitar filtro">×</button>
                   </span>
                 )}
 
@@ -2635,419 +2769,426 @@ export default function Home() {
             {usuariosPaginados.map((user) => {
               const sinGeo = !user.latitud || !user.longitud;
               return (
-              <div className={`user-list-card ${sinGeo ? "sin-geolocalizacion" : ""} ${user.paraCorte ? "para-corte" : ""}`} key={user.id}>
+                <div className={`user-list-card ${sinGeo ? "sin-geolocalizacion" : ""} ${user.paraCorte ? "para-corte" : ""}`} key={user.id}>
 
-              {/* 1. CABECERA DE LA TARJETA */}
-              <div className="user-card-header">
-                <div className="user-card-header-left">
-                  <span className="badge-user-nro">N° {user.nroUsuario}</span>
-                  <h4 className="user-card-name">{user.nombre}</h4>
-                  {user.paraCorte && (
-                    <span className="badge-para-corte" title="Usuario marcado PARA CORTE">
-                      ✂️ PARA CORTE
-                    </span>
-                  )}
-                  {(() => {
-                    if (user.estado && IDS_DEPARTAMENTO.includes(user.estado.id)) {
-                      return null;
-                    }
-                    const badgeInfo = getEstadoBadgeInfo(user.estado);
-                    return (
-                      <span className={`badge-user-estado ${badgeInfo.badgeClass}`}>
-                        <span className={`estado-bullet ${badgeInfo.bulletClass}`}></span>
-                        {badgeInfo.nombre}
-                      </span>
-                    );
-                  })()}
-                  {/* BADGE SEÑALIZADOR DE SIN UBICACIÓN */}
-                  {sinGeo && (
-                    <span className="badge-sin-ubicacion" title="Este usuario no cuenta con coordenadas GPS / No fue encontrado en Maps">
-                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                        <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
-                        <line x1="12" y1="9" x2="12" y2="13" />
-                        <line x1="12" y1="17" x2="12.01" y2="17" />
-                      </svg>
-                      <span>Sin Maps</span>
-                    </span>
-                  )}
-                  {/* BADGE DEPARTAMENTO EN CHIQUITO EN LA CARD */}
-                  {(user.esDepartamento || user.idEstadoDepto || user.estadoDepto || (user.estado && IDS_DEPARTAMENTO.includes(user.estado.id))) && (
-                    <span
-                      className="badge-depto-mini"
-                      title={`Departamento: ${user.estadoDepto?.nombre || (user.estado && IDS_DEPARTAMENTO.includes(user.estado.id) ? user.estado.nombre : null) || OPCIONES_DEPARTAMENTO.find((o) => o.id === user.idEstadoDepto)?.nombre || "Asignado"}`}
-                    >
-                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                        <rect x="4" y="2" width="16" height="20" rx="2" />
-                        <line x1="9" y1="22" x2="9" y2="22.01" />
-                        <line x1="15" y1="22" x2="15" y2="22.01" />
-                        <line x1="9" y1="6" x2="9" y2="6.01" />
-                        <line x1="15" y1="6" x2="15" y2="6.01" />
-                        <line x1="9" y1="10" x2="9" y2="10.01" />
-                        <line x1="15" y1="10" x2="15" y2="10.01" />
-                        <line x1="9" y1="14" x2="9" y2="14.01" />
-                        <line x1="15" y1="14" x2="15" y2="14.01" />
-                        <line x1="9" y1="18" x2="9" y2="18.01" />
-                        <line x1="15" y1="18" x2="15" y2="18.01" />
-                      </svg>
-                      <span className="depto-mini-text">
-                        {user.estadoDepto?.nombre ||
-                          (user.estado && IDS_DEPARTAMENTO.includes(user.estado.id) ? user.estado.nombre : null) ||
-                          OPCIONES_DEPARTAMENTO.find((o) => o.id === user.idEstadoDepto)?.nombre ||
-                          "DEPTO"}
-                      </span>
-                      {(user.idEstadoDepto || user.estadoDepto?.id || (user.estado && IDS_DEPARTAMENTO.includes(user.estado.id) ? user.estado.id : null)) && (
-                        <span className="depto-mini-id">
-                          #{user.idEstadoDepto || user.estadoDepto?.id || user.estado?.id}
+                  {/* 1. CABECERA DE LA TARJETA */}
+                  <div className="user-card-header">
+                    <div className="user-card-header-left">
+                      <span className="badge-user-nro">N° {user.nroUsuario}</span>
+                      <h4 className="user-card-name">{user.nombre}</h4>
+                      {user.paraCorte && (
+                        <div className="badge-corte-wrap">
+                          <span className="badge-para-corte" title="Usuario marcado PARA CORTE">
+                            ✂️ PARA CORTE
+                          </span>
+                          {user.fechaCorte && (
+                            <span className="texto-fecha-corte" title="Fecha en que se marcó para corte">
+                              ({formatearFechaCorte(user.fechaCorte)})
+                            </span>
+                          )}
+                        </div>
+                      )}
+                      {(() => {
+                        if (user.estado && IDS_DEPARTAMENTO.includes(user.estado.id)) {
+                          return null;
+                        }
+                        const badgeInfo = getEstadoBadgeInfo(user.estado);
+                        return (
+                          <span className={`badge-user-estado ${badgeInfo.badgeClass}`}>
+                            <span className={`estado-bullet ${badgeInfo.bulletClass}`}></span>
+                            {badgeInfo.nombre}
+                          </span>
+                        );
+                      })()}
+                      {/* BADGE SEÑALIZADOR DE SIN UBICACIÓN */}
+                      {sinGeo && (
+                        <span className="badge-sin-ubicacion" title="Este usuario no cuenta con coordenadas GPS / No fue encontrado en Maps">
+                          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+                            <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
+                            <line x1="12" y1="9" x2="12" y2="13" />
+                            <line x1="12" y1="17" x2="12.01" y2="17" />
+                          </svg>
+                          <span>Sin Maps</span>
                         </span>
                       )}
-                    </span>
-                  )}
-                </div>
-
-                {/* BLOQUE DESTACADO DE VENCIMIENTO CON CUENTA REGRESIVA */}
-                <div className="user-card-header-vto">
-                  <span className="vto-mini-label">VENCIMIENTO / PAGO</span>
-                  {(() => {
-                    const infoVto = obtenerInfoVencimiento(user.fechaVto);
-                    if (infoVto.estado === "sin_fecha") {
-                      return <span className="val-vto-sin-fecha">— Sin fecha asignada</span>;
-                    }
-                    let badgeClass = "val-vto-vigente";
-                    let icon = null;
-                    if (infoVto.estado === "vencida") {
-                      badgeClass = "val-vto-vencida";
-                      icon = (
-                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                          <circle cx="12" cy="12" r="10" />
-                          <line x1="12" y1="8" x2="12" y2="12" />
-                          <line x1="12" y1="16" x2="12.01" y2="16" />
-                        </svg>
-                      );
-                    } else if (infoVto.estado === "vence_hoy") {
-                      badgeClass = "val-vto-vence-hoy";
-                      icon = (
-                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                          <polyline points="12 6 12 12 16 14" />
-                          <circle cx="12" cy="12" r="10" />
-                        </svg>
-                      );
-                    } else if (infoVto.estado === "por_vencer") {
-                      badgeClass = "val-vto-por-vencer";
-                      icon = (
-                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                          <polyline points="12 6 12 12 16 14" />
-                          <circle cx="12" cy="12" r="10" />
-                        </svg>
-                      );
-                    } else {
-                      icon = (
-                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                          <circle cx="12" cy="12" r="10" />
-                          <polyline points="12 6 12 12 14 14" />
-                        </svg>
-                      );
-                    }
-
-                    return (
-                      <span className={`val-vto-container ${badgeClass}`} title={infoVto.subtexto || infoVto.texto}>
-                        {icon}
-                        <span>{infoVto.texto}</span>
-                      </span>
-                    );
-                  })()}
-                </div>
-
-                {/* BOTONES DE ACCIÓN */}
-                <div className="user-card-header-actions">
-                  <button
-                    type="button"
-                    className={`btn-toggle-para-corte ${user.paraCorte ? "activo" : ""}`}
-                    onClick={() => handleToggleParaCorte(user.id, Boolean(user.paraCorte))}
-                    title={user.paraCorte ? "Hacé clic para desmarcar de corte" : "Hacé clic para marcar PARA CORTE"}
-                  >
-                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                      <circle cx="6" cy="6" r="3" />
-                      <circle cx="6" cy="18" r="3" />
-                      <line x1="20" y1="4" x2="8.12" y2="15.88" />
-                      <line x1="14.47" y1="14.48" x2="20" y2="20" />
-                      <line x1="8.12" y1="8.12" x2="12" y2="12" />
-                    </svg>
-                    <span>{user.paraCorte ? "PARA CORTE: SÍ" : "Para corte: NO"}</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    className="btn-card-action btn-edit"
-                    onClick={() => abrirPopupEdit(user.id)}
-                    title="Editar usuario"
-                  >
-                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                      <path d="M12 20h9" />
-                      <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
-                    </svg>
-                    <span>Editar</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    className="btn-card-action btn-delete"
-                    onClick={() => setUsuarioAEliminar(user)}
-                    title="Eliminar usuario"
-                  >
-                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                      <polyline points="3 6 5 6 21 6" />
-                      <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
-                    </svg>
-                    <span>Eliminar</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    className="btn-card-action btn-images"
-                    onClick={() => abrirPopup(user.id)}
-                    title="Ver fotos registradas"
-                  >
-                    <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor">
-                      <path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z" />
-                    </svg>
-                    <span>Fotos</span>
-                  </button>
-                </div>
-              </div>
-
-              {/* 2. CUERPO: ATRIBUTOS BIEN DISTINGUIDOS EN CASILLAS */}
-              <div className="user-card-body">
-                {/* Domicilio */}
-                <div className="attr-tile">
-                  <div className="attr-tile-title">
-                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                      <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
-                      <polyline points="9 22 9 12 15 12 15 22" />
-                    </svg>
-                    <span>Domicilio</span>
-                  </div>
-                  <div className="attr-tile-value">
-                    {user.domicilio ? (
-                      <span className="badge-attr-domicilio">{user.domicilio}</span>
-                    ) : (
-                      <span className="val-muted">—</span>
-                    )}
-                  </div>
-                </div>
-
-                {/* Medidor */}
-                <div className="attr-tile">
-                  <div className="attr-tile-title">
-                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                      <rect x="2" y="2" width="20" height="20" rx="4" />
-                      <circle cx="12" cy="12" r="3" />
-                      <line x1="12" y1="2" x2="12" y2="5" />
-                    </svg>
-                    <span>N° Medidor (1:1)</span>
-                  </div>
-                  <div className="attr-tile-value">
-                    {user.medidor ? (
-                      <span className="badge-attr-medidor">{user.medidor}</span>
-                    ) : (
-                      <span className="val-muted">—</span>
-                    )}
-                  </div>
-                </div>
-
-                {/* Ruta / Sector */}
-                <div className="attr-tile">
-                  <div className="attr-tile-title">
-                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                      <polygon points="3 11 22 2 13 21 11 13 3 11" />
-                    </svg>
-                    <span>Ruta / Sector</span>
-                  </div>
-                  <div className="attr-tile-value">
-                    {user.ruta ? (
-                      <span className="badge-attr-ruta">{user.ruta}</span>
-                    ) : (
-                      <span className="val-muted">—</span>
-                    )}
-                  </div>
-                </div>
-
-                {/* Tarifa */}
-                <div className="attr-tile">
-                  <div className="attr-tile-title">
-                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                      <line x1="12" y1="1" x2="12" y2="23" />
-                      <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
-                    </svg>
-                    <span>Tarifa</span>
-                  </div>
-                  <div className="attr-tile-value">
-                    {user.tarifa?.nombre ? (
-                      <span className="badge-attr-tarifa">{user.tarifa.nombre}</span>
-                    ) : (
-                      <span className="val-muted">—</span>
-                    )}
-                  </div>
-                </div>
-
-                {/* Cuadrillas Asignadas */}
-                <div className="attr-tile attr-tile-wide">
-                  <div className="attr-tile-title">
-                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                      <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
-                      <circle cx="9" cy="7" r="4" />
-                      <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
-                      <path d="M16 3.13a4 4 0 0 1 0 7.75" />
-                    </svg>
-                    <span>Cuadrillas Asignadas</span>
-                  </div>
-                  <div className="attr-tile-value attr-chips-wrap">
-                    {user.cuadrillas && user.cuadrillas.length > 0 ? (
-                      user.cuadrillas.map((c) => (
-                        <span key={c.id} className="chip-cuadrilla-modern">{c.nombre}</span>
-                      ))
-                    ) : (
-                      <span className="val-muted">— Sin cuadrillas</span>
-                    )}
-                  </div>
-                </div>
-
-                {/* Ubicación Google Maps / Georreferenciada */}
-                <div className={`attr-tile ${sinGeo ? "attr-tile-alerta-sin-geo" : ""}`}>
-                  <div className="attr-tile-title">
-                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                      <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
-                      <circle cx="12" cy="10" r="3" />
-                    </svg>
-                    <span>Ubicación</span>
-                  </div>
-                  <div className="attr-tile-value" style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
-                    {!sinGeo ? (
-                      <>
-                        <a
-                          href={user.maps || `https://www.google.com/maps?q=${user.latitud},${user.longitud}`}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="maps-link-modern"
-                          title={`Coordenadas en Zárate: ${user.latitud}, ${user.longitud}`}
-                          style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}
+                      {/* BADGE DEPARTAMENTO EN CHIQUITO EN LA CARD */}
+                      {(user.esDepartamento || user.idEstadoDepto || user.estadoDepto || (user.estado && IDS_DEPARTAMENTO.includes(user.estado.id))) && (
+                        <span
+                          className="badge-depto-mini"
+                          title={`Departamento: ${user.estadoDepto?.nombre || (user.estado && IDS_DEPARTAMENTO.includes(user.estado.id) ? user.estado.nombre : null) || OPCIONES_DEPARTAMENTO.find((o) => o.id === user.idEstadoDepto)?.nombre || "Asignado"}`}
                         >
-                          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                            <path d="M12 2a8 8 0 0 0-8 8c0 5.25 8 12 8 12s8-6.75 8-12a8 8 0 0 0-8-8z" />
-                            <circle cx="12" cy="10" r="3" />
+                          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                            <rect x="4" y="2" width="16" height="20" rx="2" />
+                            <line x1="9" y1="22" x2="9" y2="22.01" />
+                            <line x1="15" y1="22" x2="15" y2="22.01" />
+                            <line x1="9" y1="6" x2="9" y2="6.01" />
+                            <line x1="15" y1="6" x2="15" y2="6.01" />
+                            <line x1="9" y1="10" x2="9" y2="10.01" />
+                            <line x1="15" y1="10" x2="15" y2="10.01" />
+                            <line x1="9" y1="14" x2="9" y2="14.01" />
+                            <line x1="15" y1="14" x2="15" y2="14.01" />
+                            <line x1="9" y1="18" x2="9" y2="18.01" />
+                            <line x1="15" y1="18" x2="15" y2="18.01" />
                           </svg>
-                          <span>Ver Punto</span>
-                          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
-                            <polyline points="15 3 21 3 21 9" />
-                            <line x1="10" y1="14" x2="21" y2="3" />
-                          </svg>
-                        </a>
-                        <a
-                          href={`/ficha/${encodeURIComponent(user.nroUsuario || String(user.id))}`}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="ficha-link-badge"
-                          title="Abrir Ficha de Inspección con Fotos y Navegación"
-                          style={{ display: "inline-flex", alignItems: "center", gap: "4px", fontSize: "11px", color: "#0284c7", fontWeight: 700, textDecoration: "none", marginTop: "2px" }}
-                        >
-                          <span>📸 Ficha y Fotos</span>
-                          <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
-                            <polyline points="15 3 21 3 21 9" />
-                            <line x1="10" y1="14" x2="21" y2="3" />
-                          </svg>
-                        </a>
-                      </>
-                    ) : (
-                      <div className="alerta-sin-maps-badge" title="No se encontró la dirección en Google Maps o no posee coordenadas">
-                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                          <circle cx="12" cy="12" r="10" />
-                          <line x1="4.93" y1="4.93" x2="19.07" y2="19.07" />
-                        </svg>
-                        <span>No encontrado en Maps</span>
-                      </div>
-                    )}
-                  </div>
-                </div>
-              </div>
-
-              {/* 3. OBSERVACIONES AL PIE CON MENÚ DESPLEGABLE SI SON MÁS DE 1 */}
-              {user.observaciones && (
-                <div className="user-card-obs">
-                  {(() => {
-                    const parsed = parsearObservaciones(user.observaciones);
-                    
-                    if (parsed.length === 0) {
-                      return (
-                        <>
-                          <div className="obs-tag">
-                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10z" />
-                            </svg>
-                            <span>OBSERVACIONES:</span>
-                          </div>
-                          <span className="obs-content">{user.observaciones}</span>
-                        </>
-                      );
-                    }
-
-                    // Caso de 1 sola observación: se muestra directa y compacta
-                    if (parsed.length === 1) {
-                      const obs = parsed[0];
-                      return (
-                        <>
-                          <div className="obs-tag">
-                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10z" />
-                            </svg>
-                            <span>OBSERVACIÓN:</span>
-                          </div>
-                          <div className="obs-single-entry" style={{ flex: 1 }}>
-                            <span className="obs-entry-text">{obs.texto}</span>
-                            <span className="obs-entry-date">📅 {obs.fecha}</span>
-                          </div>
-                        </>
-                      );
-                    }
-
-                    // Caso de más de 1 observación: Menú desplegable para no hacer cards gigantes
-                    return (
-                      <details className="obs-dropdown-menu">
-                        <summary className="obs-dropdown-summary">
-                          <div className="obs-dropdown-title">
-                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10z" />
-                            </svg>
-                            <span>OBSERVACIONES ({parsed.length})</span>
-                          </div>
-                          <span className="obs-dropdown-btn">
-                            Ver historial ({parsed.length})
-                            <svg className="obs-dropdown-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                              <polyline points="6 9 12 15 18 9" />
-                            </svg>
+                          <span className="depto-mini-text">
+                            {user.estadoDepto?.nombre ||
+                              (user.estado && IDS_DEPARTAMENTO.includes(user.estado.id) ? user.estado.nombre : null) ||
+                              OPCIONES_DEPARTAMENTO.find((o) => o.id === user.idEstadoDepto)?.nombre ||
+                              "DEPTO"}
                           </span>
-                        </summary>
-                        <div className="obs-dropdown-content">
-                          <div className="obs-items-list">
-                            {parsed.map((obs, idx) => (
-                              <div key={obs.id || idx} className="obs-single-entry obs-entry-bordered">
-                                <span className="obs-entry-num">Obs {idx + 1}:</span>
+                          {(user.idEstadoDepto || user.estadoDepto?.id || (user.estado && IDS_DEPARTAMENTO.includes(user.estado.id) ? user.estado.id : null)) && (
+                            <span className="depto-mini-id">
+                              #{user.idEstadoDepto || user.estadoDepto?.id || user.estado?.id}
+                            </span>
+                          )}
+                        </span>
+                      )}
+                    </div>
+
+                    {/* BLOQUE DESTACADO DE VENCIMIENTO CON CUENTA REGRESIVA */}
+                    <div className="user-card-header-vto">
+                      <span className="vto-mini-label">VENCIMIENTO / PAGO</span>
+                      {(() => {
+                        const infoVto = obtenerInfoVencimiento(user.fechaVto);
+                        if (infoVto.estado === "sin_fecha") {
+                          return <span className="val-vto-sin-fecha">— Sin fecha asignada</span>;
+                        }
+                        let badgeClass = "val-vto-vigente";
+                        let icon = null;
+                        if (infoVto.estado === "vencida") {
+                          badgeClass = "val-vto-vencida";
+                          icon = (
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+                              <circle cx="12" cy="12" r="10" />
+                              <line x1="12" y1="8" x2="12" y2="12" />
+                              <line x1="12" y1="16" x2="12.01" y2="16" />
+                            </svg>
+                          );
+                        } else if (infoVto.estado === "vence_hoy") {
+                          badgeClass = "val-vto-vence-hoy";
+                          icon = (
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+                              <polyline points="12 6 12 12 16 14" />
+                              <circle cx="12" cy="12" r="10" />
+                            </svg>
+                          );
+                        } else if (infoVto.estado === "por_vencer") {
+                          badgeClass = "val-vto-por-vencer";
+                          icon = (
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+                              <polyline points="12 6 12 12 16 14" />
+                              <circle cx="12" cy="12" r="10" />
+                            </svg>
+                          );
+                        } else {
+                          icon = (
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+                              <circle cx="12" cy="12" r="10" />
+                              <polyline points="12 6 12 12 14 14" />
+                            </svg>
+                          );
+                        }
+
+                        return (
+                          <span className={`val-vto-container ${badgeClass}`} title={infoVto.subtexto || infoVto.texto}>
+                            {icon}
+                            <span>{infoVto.texto}</span>
+                          </span>
+                        );
+                      })()}
+                    </div>
+
+                    {/* BOTONES DE ACCIÓN */}
+                    <div className="user-card-header-actions">
+                      <button
+                        type="button"
+                        className={`btn-toggle-para-corte ${user.paraCorte ? "activo" : ""}`}
+                        onClick={() => handleToggleParaCorte(user.id, Boolean(user.paraCorte))}
+                        title={user.paraCorte ? "Hacé clic para desmarcar de corte" : "Hacé clic para marcar PARA CORTE"}
+                      >
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+                          <circle cx="6" cy="6" r="3" />
+                          <circle cx="6" cy="18" r="3" />
+                          <line x1="20" y1="4" x2="8.12" y2="15.88" />
+                          <line x1="14.47" y1="14.48" x2="20" y2="20" />
+                          <line x1="8.12" y1="8.12" x2="12" y2="12" />
+                        </svg>
+                        <span>{user.paraCorte ? "PARA CORTE: SÍ" : "Para corte: NO"}</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        className="btn-card-action btn-edit"
+                        onClick={() => abrirPopupEdit(user.id)}
+                        title="Editar usuario"
+                      >
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+                          <path d="M12 20h9" />
+                          <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
+                        </svg>
+                        <span>Editar</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        className="btn-card-action btn-delete"
+                        onClick={() => setUsuarioAEliminar(user)}
+                        title="Eliminar usuario"
+                      >
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+                          <polyline points="3 6 5 6 21 6" />
+                          <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+                        </svg>
+                        <span>Eliminar</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        className="btn-card-action btn-images"
+                        onClick={() => abrirPopup(user.id)}
+                        title="Ver fotos registradas"
+                      >
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor">
+                          <path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z" />
+                        </svg>
+                        <span>Fotos</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* 2. CUERPO: ATRIBUTOS BIEN DISTINGUIDOS EN CASILLAS */}
+                  <div className="user-card-body">
+                    {/* Domicilio */}
+                    <div className="attr-tile">
+                      <div className="attr-tile-title">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+                          <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+                          <polyline points="9 22 9 12 15 12 15 22" />
+                        </svg>
+                        <span>Domicilio</span>
+                      </div>
+                      <div className="attr-tile-value">
+                        {user.domicilio ? (
+                          <span className="badge-attr-domicilio">{user.domicilio}</span>
+                        ) : (
+                          <span className="val-muted">—</span>
+                        )}
+                      </div>
+                    </div>
+
+                    {/* Medidor */}
+                    <div className="attr-tile">
+                      <div className="attr-tile-title">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+                          <rect x="2" y="2" width="20" height="20" rx="4" />
+                          <circle cx="12" cy="12" r="3" />
+                          <line x1="12" y1="2" x2="12" y2="5" />
+                        </svg>
+                        <span>N° Medidor (1:1)</span>
+                      </div>
+                      <div className="attr-tile-value">
+                        {user.medidor ? (
+                          <span className="badge-attr-medidor">{user.medidor}</span>
+                        ) : (
+                          <span className="val-muted">—</span>
+                        )}
+                      </div>
+                    </div>
+
+                    {/* Ruta / Sector */}
+                    <div className="attr-tile">
+                      <div className="attr-tile-title">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+                          <polygon points="3 11 22 2 13 21 11 13 3 11" />
+                        </svg>
+                        <span>Ruta / Sector</span>
+                      </div>
+                      <div className="attr-tile-value">
+                        {user.ruta ? (
+                          <span className="badge-attr-ruta">{user.ruta}</span>
+                        ) : (
+                          <span className="val-muted">—</span>
+                        )}
+                      </div>
+                    </div>
+
+                    {/* Tarifa */}
+                    <div className="attr-tile">
+                      <div className="attr-tile-title">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+                          <line x1="12" y1="1" x2="12" y2="23" />
+                          <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
+                        </svg>
+                        <span>Tarifa</span>
+                      </div>
+                      <div className="attr-tile-value">
+                        {user.tarifa?.nombre ? (
+                          <span className="badge-attr-tarifa">{user.tarifa.nombre}</span>
+                        ) : (
+                          <span className="val-muted">—</span>
+                        )}
+                      </div>
+                    </div>
+
+                    {/* Cuadrillas Asignadas */}
+                    <div className="attr-tile attr-tile-wide">
+                      <div className="attr-tile-title">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+                          <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                          <circle cx="9" cy="7" r="4" />
+                          <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+                          <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                        </svg>
+                        <span>Cuadrillas Asignadas</span>
+                      </div>
+                      <div className="attr-tile-value attr-chips-wrap">
+                        {user.cuadrillas && user.cuadrillas.length > 0 ? (
+                          user.cuadrillas.map((c) => (
+                            <span key={c.id} className="chip-cuadrilla-modern">{c.nombre}</span>
+                          ))
+                        ) : (
+                          <span className="val-muted">— Sin cuadrillas</span>
+                        )}
+                      </div>
+                    </div>
+
+                    {/* Ubicación Google Maps / Georreferenciada */}
+                    <div className={`attr-tile ${sinGeo ? "attr-tile-alerta-sin-geo" : ""}`}>
+                      <div className="attr-tile-title">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+                          <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
+                          <circle cx="12" cy="10" r="3" />
+                        </svg>
+                        <span>Ubicación</span>
+                      </div>
+                      <div className="attr-tile-value" style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
+                        {!sinGeo ? (
+                          <>
+                            <a
+                              href={user.maps || `https://www.google.com/maps?q=${user.latitud},${user.longitud}`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="maps-link-modern"
+                              title={`Coordenadas en Zárate: ${user.latitud}, ${user.longitud}`}
+                              style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}
+                            >
+                              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+                                <path d="M12 2a8 8 0 0 0-8 8c0 5.25 8 12 8 12s8-6.75 8-12a8 8 0 0 0-8-8z" />
+                                <circle cx="12" cy="10" r="3" />
+                              </svg>
+                              <span>Ver Punto</span>
+                              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+                                <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+                                <polyline points="15 3 21 3 21 9" />
+                                <line x1="10" y1="14" x2="21" y2="3" />
+                              </svg>
+                            </a>
+                            <a
+                              href={`/ficha/${encodeURIComponent(user.nroUsuario || String(user.id))}`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="ficha-link-badge"
+                              title="Abrir Ficha de Inspección con Fotos y Navegación"
+                              style={{ display: "inline-flex", alignItems: "center", gap: "4px", fontSize: "11px", color: "#0284c7", fontWeight: 700, textDecoration: "none", marginTop: "2px" }}
+                            >
+                              <span>📸 Ficha y Fotos</span>
+                              <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+                                <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+                                <polyline points="15 3 21 3 21 9" />
+                                <line x1="10" y1="14" x2="21" y2="3" />
+                              </svg>
+                            </a>
+                          </>
+                        ) : (
+                          <div className="alerta-sin-maps-badge" title="No se encontró la dirección en Google Maps o no posee coordenadas">
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+                              <circle cx="12" cy="12" r="10" />
+                              <line x1="4.93" y1="4.93" x2="19.07" y2="19.07" />
+                            </svg>
+                            <span>No encontrado en Maps</span>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* 3. OBSERVACIONES AL PIE CON MENÚ DESPLEGABLE SI SON MÁS DE 1 */}
+                  {user.observaciones && (
+                    <div className="user-card-obs">
+                      {(() => {
+                        const parsed = parsearObservaciones(user.observaciones);
+
+                        if (parsed.length === 0) {
+                          return (
+                            <>
+                              <div className="obs-tag">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                                  <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10z" />
+                                </svg>
+                                <span>OBSERVACIONES:</span>
+                              </div>
+                              <span className="obs-content">{user.observaciones}</span>
+                            </>
+                          );
+                        }
+
+                        // Caso de 1 sola observación: se muestra directa y compacta
+                        if (parsed.length === 1) {
+                          const obs = parsed[0];
+                          return (
+                            <>
+                              <div className="obs-tag">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                                  <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10z" />
+                                </svg>
+                                <span>OBSERVACIÓN:</span>
+                              </div>
+                              <div className="obs-single-entry" style={{ flex: 1 }}>
                                 <span className="obs-entry-text">{obs.texto}</span>
                                 <span className="obs-entry-date">📅 {obs.fecha}</span>
                               </div>
-                            ))}
-                          </div>
-                        </div>
-                      </details>
-                    );
-                  })()}
-                </div>
-              )}
+                            </>
+                          );
+                        }
 
-            </div>
+                        // Caso de más de 1 observación: Menú desplegable para no hacer cards gigantes
+                        return (
+                          <details className="obs-dropdown-menu">
+                            <summary className="obs-dropdown-summary">
+                              <div className="obs-dropdown-title">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                                  <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10z" />
+                                </svg>
+                                <span>OBSERVACIONES ({parsed.length})</span>
+                              </div>
+                              <span className="obs-dropdown-btn">
+                                Ver historial ({parsed.length})
+                                <svg className="obs-dropdown-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+                                  <polyline points="6 9 12 15 18 9" />
+                                </svg>
+                              </span>
+                            </summary>
+                            <div className="obs-dropdown-content">
+                              <div className="obs-items-list">
+                                {parsed.map((obs, idx) => (
+                                  <div key={obs.id || idx} className="obs-single-entry obs-entry-bordered">
+                                    <span className="obs-entry-num">{idx === 0 ? "Obs 1 (más nueva):" : `Obs ${idx + 1}:`}</span>
+                                    <span className="obs-entry-text">{obs.texto}</span>
+                                    <span className="obs-entry-date">📅 {obs.fecha}</span>
+                                  </div>
+                                ))}
+                              </div>
+                            </div>
+                          </details>
+                        );
+                      })()}
+                    </div>
+                  )}
+
+                </div>
               );
             })}
-        </section>
+          </section>
         )}
 
         {/* Barra inferior de paginación completa */}
@@ -3149,324 +3290,324 @@ export default function Home() {
           </div>
         )}
 
-          {/* Modal Ver Imágenes */}
-          {showPopup && usuarioSeleccionado && (
-            <div className="popup-overlay">
-              <div className="popup-content" onClick={(e) => e.stopPropagation()}>
-                <button
-                  className="modal-close-icon"
-                  onClick={cerrarPopup}
-                  title="Cerrar modal"
-                  aria-label="Cerrar"
+        {/* Modal Ver Imágenes */}
+        {showPopup && usuarioSeleccionado && (
+          <div className="popup-overlay">
+            <div className="popup-content" onClick={(e) => e.stopPropagation()}>
+              <button
+                className="modal-close-icon"
+                onClick={cerrarPopup}
+                title="Cerrar modal"
+                aria-label="Cerrar"
+              >
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.5"
                 >
+                  <line x1="18" y1="6" x2="6" y2="18" />
+                  <line x1="6" y1="6" x2="18" y2="18" />
+                </svg>
+              </button>
+              <Popup
+                imagenes={imagenes}
+                setImagenes={setImagenes}
+                usuarioId={usuarioSeleccionado.id}
+              />
+              <button className="close-button" onClick={cerrarPopup}>
+                Cerrar
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* Modal Editar Usuario */}
+        {showPopupEdit && usuarioSeleccionado && (
+          <div className="popup-overlay">
+            <div
+              className="popup-content popup-edit-content"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <button
+                className="modal-close-icon"
+                onClick={cerrarPopupEdit}
+                title="Cerrar modal"
+                aria-label="Cerrar"
+              >
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.5"
+                >
+                  <line x1="18" y1="6" x2="6" y2="18" />
+                  <line x1="6" y1="6" x2="18" y2="18" />
+                </svg>
+              </button>
+
+              <PopupEdit
+                usuarioId={usuarioSeleccionado.id}
+                onClose={cerrarPopupEdit}
+                onUserUpdated={() => {
+                  fetchAllUsers();
+                  cerrarPopupEdit();
+                }}
+              />
+            </div>
+          </div>
+        )}
+
+        {/* Modal Eliminar Usuario */}
+        {usuarioAEliminar && (
+          <div className="popup-overlay">
+            <div
+              className="popup-content delete-modal-content"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <button
+                className="modal-close-icon"
+                onClick={() => !eliminando && setUsuarioAEliminar(null)}
+                title="Cerrar modal"
+                aria-label="Cerrar"
+              >
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.5"
+                >
+                  <line x1="18" y1="6" x2="6" y2="18" />
+                  <line x1="6" y1="6" x2="18" y2="18" />
+                </svg>
+              </button>
+              <div className="delete-modal-header">
+                <div className="delete-modal-icon">
                   <svg
-                    width="18"
-                    height="18"
+                    width="26"
+                    height="26"
                     viewBox="0 0 24 24"
                     fill="none"
                     stroke="currentColor"
-                    strokeWidth="2.5"
+                    strokeWidth="2"
                   >
-                    <line x1="18" y1="6" x2="6" y2="18" />
-                    <line x1="6" y1="6" x2="18" y2="18" />
+                    <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
+                    <line x1="12" y1="9" x2="12" y2="13" />
+                    <line x1="12" y1="17" x2="12.01" y2="17" />
                   </svg>
+                </div>
+                <h3 className="delete-modal-title">¿Eliminar usuario?</h3>
+                <p className="delete-modal-text">
+                  Estás a punto de eliminar a <strong>&quot;{usuarioAEliminar.nombre}&quot;</strong> (Nro: #{usuarioAEliminar.nroUsuario}).
+                  Esta acción no se puede deshacer y borrará también sus imágenes registradas.
+                </p>
+              </div>
+
+              <div className="delete-modal-actions">
+                <button
+                  type="button"
+                  className="btn-cancel"
+                  onClick={() => setUsuarioAEliminar(null)}
+                  disabled={eliminando}
+                >
+                  Cancelar
                 </button>
-                <Popup
-                  imagenes={imagenes}
-                  setImagenes={setImagenes}
-                  usuarioId={usuarioSeleccionado.id}
-                />
-                <button className="close-button" onClick={cerrarPopup}>
-                  Cerrar
+                <button
+                  type="button"
+                  className="btn-confirm-delete"
+                  onClick={ejecutarEliminar}
+                  disabled={eliminando}
+                >
+                  {eliminando ? (
+                    <>
+                      <span className="spinner" style={{ width: 14, height: 14 }}></span>
+                      <span>Eliminando...</span>
+                    </>
+                  ) : (
+                    <>
+                      <svg
+                        width="15"
+                        height="15"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2.5"
+                      >
+                        <polyline points="3 6 5 6 21 6" />
+                        <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+                      </svg>
+                      <span>Sí, eliminar</span>
+                    </>
+                  )}
                 </button>
               </div>
             </div>
-          )}
+          </div>
+        )}
 
-          {/* Modal Editar Usuario */}
-          {showPopupEdit && usuarioSeleccionado && (
-            <div className="popup-overlay">
-              <div
-                className="popup-content popup-edit-content"
-                onClick={(e) => e.stopPropagation()}
-              >
-                <button
-                  className="modal-close-icon"
-                  onClick={cerrarPopupEdit}
-                  title="Cerrar modal"
-                  aria-label="Cerrar"
-                >
-                  <svg
-                    width="18"
-                    height="18"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2.5"
-                  >
-                    <line x1="18" y1="6" x2="6" y2="18" />
-                    <line x1="6" y1="6" x2="18" y2="18" />
-                  </svg>
-                </button>
-
-                <PopupEdit
-                  usuarioId={usuarioSeleccionado.id}
-                  onClose={cerrarPopupEdit}
-                  onUserUpdated={() => {
-                    fetchAllUsers();
-                    cerrarPopupEdit();
-                  }}
-                />
-              </div>
-            </div>
-          )}
-
-          {/* Modal Eliminar Usuario */}
-          {usuarioAEliminar && (
-            <div className="popup-overlay">
-              <div
-                className="popup-content delete-modal-content"
-                onClick={(e) => e.stopPropagation()}
-              >
-                <button
-                  className="modal-close-icon"
-                  onClick={() => !eliminando && setUsuarioAEliminar(null)}
-                  title="Cerrar modal"
-                  aria-label="Cerrar"
-                >
-                  <svg
-                    width="18"
-                    height="18"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2.5"
-                  >
-                    <line x1="18" y1="6" x2="6" y2="18" />
-                    <line x1="6" y1="6" x2="18" y2="18" />
-                  </svg>
-                </button>
-                <div className="delete-modal-header">
-                  <div className="delete-modal-icon">
-                    <svg
-                      width="26"
-                      height="26"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                    >
-                      <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
-                      <line x1="12" y1="9" x2="12" y2="13" />
-                      <line x1="12" y1="17" x2="12.01" y2="17" />
+        {/* Modal de Selección de Características para Exportar Excel */}
+        {showModalExport && (
+          <div className="modal-export-overlay">
+            <div className="modal-export-card" onClick={(e) => e.stopPropagation()}>
+              {/* Cabecera del Modal */}
+              <div className="modal-export-header">
+                <div className="modal-export-header-left">
+                  <div className="modal-export-icon">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6z" fill="#ffffff" fillOpacity="0.25" />
+                      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6z" stroke="#ffffff" strokeWidth="2" />
+                      <path d="M14 2v6h6" stroke="#ffffff" strokeWidth="2" />
+                      <path d="M9.5 12.5l5 5M14.5 12.5l-5 5" stroke="#ffffff" strokeWidth="2.2" strokeLinecap="round" />
                     </svg>
                   </div>
-                  <h3 className="delete-modal-title">¿Eliminar usuario?</h3>
-                  <p className="delete-modal-text">
-                    Estás a punto de eliminar a <strong>&quot;{usuarioAEliminar.nombre}&quot;</strong> (Nro: #{usuarioAEliminar.nroUsuario}).
-                    Esta acción no se puede deshacer y borrará también sus imágenes registradas.
-                  </p>
+                  <div className="modal-export-title-block">
+                    <h4>Exportar a Planilla Excel</h4>
+                    <p className="modal-export-subtitle">
+                      Elige qué características incluir para los <strong>{filteredUsers.length}</strong> usuarios filtrados
+                    </p>
+                  </div>
                 </div>
-
-                <div className="delete-modal-actions">
-                  <button
-                    type="button"
-                    className="btn-cancel"
-                    onClick={() => setUsuarioAEliminar(null)}
-                    disabled={eliminando}
-                  >
-                    Cancelar
-                  </button>
-                  <button
-                    type="button"
-                    className="btn-confirm-delete"
-                    onClick={ejecutarEliminar}
-                    disabled={eliminando}
-                  >
-                    {eliminando ? (
-                      <>
-                        <span className="spinner" style={{ width: 14, height: 14 }}></span>
-                        <span>Eliminando...</span>
-                      </>
-                    ) : (
-                      <>
-                        <svg
-                          width="15"
-                          height="15"
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth="2.5"
-                        >
-                          <polyline points="3 6 5 6 21 6" />
-                          <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
-                        </svg>
-                        <span>Sí, eliminar</span>
-                      </>
-                    )}
-                  </button>
-                </div>
+                <button
+                  type="button"
+                  className="btn-modal-close-icon"
+                  onClick={() => setShowModalExport(false)}
+                  title="Cerrar ventana"
+                >
+                  ✕
+                </button>
               </div>
-            </div>
-          )}
 
-          {/* Modal de Selección de Características para Exportar Excel */}
-          {showModalExport && (
-            <div className="modal-export-overlay">
-              <div className="modal-export-card" onClick={(e) => e.stopPropagation()}>
-                {/* Cabecera del Modal */}
-                <div className="modal-export-header">
-                  <div className="modal-export-header-left">
-                    <div className="modal-export-icon">
-                      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6z" fill="#ffffff" fillOpacity="0.25"/>
-                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6z" stroke="#ffffff" strokeWidth="2"/>
-                        <path d="M14 2v6h6" stroke="#ffffff" strokeWidth="2"/>
-                        <path d="M9.5 12.5l5 5M14.5 12.5l-5 5" stroke="#ffffff" strokeWidth="2.2" strokeLinecap="round"/>
+              {/* Barra rápida de selección */}
+              <div className="modal-export-quick-bar">
+                <div className="quick-bar-left">
+                  <button
+                    type="button"
+                    className="btn-quick-select"
+                    onClick={seleccionarTodasColumnas}
+                  >
+                    ✓ Seleccionar todas
+                  </button>
+                  <button
+                    type="button"
+                    className="btn-quick-select"
+                    onClick={deseleccionarTodasColumnas}
+                  >
+                    ✕ Deseleccionar todas
+                  </button>
+                </div>
+                <span className="quick-bar-counter">
+                  {columnasSeleccionadas.length} de {COLUMNAS_EXPORTAR.length} seleccionadas
+                </span>
+              </div>
+
+              {/* Lista de características agrupadas */}
+              <div className="modal-export-body">
+                {/* Opción de diseño / coloreado por estado */}
+                <div className="export-styling-card">
+                  <label className={`export-styling-toggle ${pintarFilasPorEstado ? "is-active" : ""}`}>
+                    <div className="styling-toggle-left">
+                      <div className="styling-toggle-icon">
+                        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                          <circle cx="13.5" cy="6.5" r=".5" fill="currentColor" />
+                          <circle cx="17.5" cy="10.5" r=".5" fill="currentColor" />
+                          <circle cx="8.5" cy="7.5" r=".5" fill="currentColor" />
+                          <circle cx="6.5" cy="12.5" r=".5" fill="currentColor" />
+                          <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.563-2.512 5.563-5.563C22 6.5 17.5 2 12 2z" />
+                        </svg>
+                      </div>
+                      <div className="styling-toggle-info">
+                        <div className="styling-toggle-title-row">
+                          <span className="styling-toggle-title">Pintar cada fila con el color del estado</span>
+                          {pintarFilasPorEstado && (
+                            <span className="badge-styling-active">Activado</span>
+                          )}
+                        </div>
+                        <span className="styling-toggle-desc">
+                          Aplica a cada fila en el Excel su fondo característico (Corte en rojo, Reconectado en azul, Fraude en verde, etc.)
+                        </span>
+                      </div>
+                    </div>
+                    <div className="styling-switch-wrapper">
+                      <input
+                        type="checkbox"
+                        className="styling-switch-checkbox"
+                        checked={pintarFilasPorEstado}
+                        onChange={(e) => setPintarFilasPorEstado(e.target.checked)}
+                      />
+                      <span className="styling-switch-slider"></span>
+                    </div>
+                  </label>
+                </div>
+
+                {GRUPOS_COLUMNAS.map((grupo) => (
+                  <div key={grupo} className="export-group-card">
+                    <div className="export-group-title">{grupo}</div>
+                    <div className="export-chips-grid">
+                      {COLUMNAS_EXPORTAR.filter((c) => c.grupo === grupo).map((col) => {
+                        const isSelected = columnasSeleccionadas.includes(col.id);
+                        return (
+                          <label
+                            key={col.id}
+                            className={`export-chip-item ${isSelected ? "is-selected" : ""}`}
+                          >
+                            <input
+                              type="checkbox"
+                              className="export-chip-checkbox"
+                              checked={isSelected}
+                              onChange={() => toggleColumna(col.id)}
+                            />
+                            <span>{col.label}</span>
+                          </label>
+                        );
+                      })}
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              {/* Pie del modal con confirmación */}
+              <div className="modal-export-footer">
+                <button
+                  type="button"
+                  className="btn-modal-cancel"
+                  onClick={() => setShowModalExport(false)}
+                  disabled={exportandoExcel}
+                >
+                  Cancelar
+                </button>
+                <button
+                  type="button"
+                  className="btn-modal-confirm-export"
+                  onClick={confirmarExportacionExcel}
+                  disabled={columnasSeleccionadas.length === 0 || exportandoExcel}
+                >
+                  {exportandoExcel ? (
+                    <>
+                      <span className="export-spinner" />
+                      <span>Generando planilla...</span>
+                    </>
+                  ) : (
+                    <>
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6z" fill="#ffffff" fillOpacity="0.25" />
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6z" stroke="#ffffff" strokeWidth="2" />
+                        <path d="M14 2v6h6" stroke="#ffffff" strokeWidth="2" />
+                        <path d="M9.5 12.5l5 5M14.5 12.5l-5 5" stroke="#ffffff" strokeWidth="2.2" strokeLinecap="round" />
                       </svg>
-                    </div>
-                    <div className="modal-export-title-block">
-                      <h4>Exportar a Planilla Excel</h4>
-                      <p className="modal-export-subtitle">
-                        Elige qué características incluir para los <strong>{filteredUsers.length}</strong> usuarios filtrados
-                      </p>
-                    </div>
-                  </div>
-                  <button
-                    type="button"
-                    className="btn-modal-close-icon"
-                    onClick={() => setShowModalExport(false)}
-                    title="Cerrar ventana"
-                  >
-                    ✕
-                  </button>
-                </div>
-
-                {/* Barra rápida de selección */}
-                <div className="modal-export-quick-bar">
-                  <div className="quick-bar-left">
-                    <button
-                      type="button"
-                      className="btn-quick-select"
-                      onClick={seleccionarTodasColumnas}
-                    >
-                      ✓ Seleccionar todas
-                    </button>
-                    <button
-                      type="button"
-                      className="btn-quick-select"
-                      onClick={deseleccionarTodasColumnas}
-                    >
-                      ✕ Deseleccionar todas
-                    </button>
-                  </div>
-                  <span className="quick-bar-counter">
-                    {columnasSeleccionadas.length} de {COLUMNAS_EXPORTAR.length} seleccionadas
-                  </span>
-                </div>
-
-                {/* Lista de características agrupadas */}
-                <div className="modal-export-body">
-                  {/* Opción de diseño / coloreado por estado */}
-                  <div className="export-styling-card">
-                    <label className={`export-styling-toggle ${pintarFilasPorEstado ? "is-active" : ""}`}>
-                      <div className="styling-toggle-left">
-                        <div className="styling-toggle-icon">
-                          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                            <circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/>
-                            <circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/>
-                            <circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/>
-                            <circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/>
-                            <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.563-2.512 5.563-5.563C22 6.5 17.5 2 12 2z"/>
-                          </svg>
-                        </div>
-                        <div className="styling-toggle-info">
-                          <div className="styling-toggle-title-row">
-                            <span className="styling-toggle-title">Pintar cada fila con el color del estado</span>
-                            {pintarFilasPorEstado && (
-                              <span className="badge-styling-active">Activado</span>
-                            )}
-                          </div>
-                          <span className="styling-toggle-desc">
-                            Aplica a cada fila en el Excel su fondo característico (Corte en rojo, Reconectado en azul, Fraude en verde, etc.)
-                          </span>
-                        </div>
-                      </div>
-                      <div className="styling-switch-wrapper">
-                        <input
-                          type="checkbox"
-                          className="styling-switch-checkbox"
-                          checked={pintarFilasPorEstado}
-                          onChange={(e) => setPintarFilasPorEstado(e.target.checked)}
-                        />
-                        <span className="styling-switch-slider"></span>
-                      </div>
-                    </label>
-                  </div>
-
-                  {GRUPOS_COLUMNAS.map((grupo) => (
-                    <div key={grupo} className="export-group-card">
-                      <div className="export-group-title">{grupo}</div>
-                      <div className="export-chips-grid">
-                        {COLUMNAS_EXPORTAR.filter((c) => c.grupo === grupo).map((col) => {
-                          const isSelected = columnasSeleccionadas.includes(col.id);
-                          return (
-                            <label
-                              key={col.id}
-                              className={`export-chip-item ${isSelected ? "is-selected" : ""}`}
-                            >
-                              <input
-                                type="checkbox"
-                                className="export-chip-checkbox"
-                                checked={isSelected}
-                                onChange={() => toggleColumna(col.id)}
-                              />
-                              <span>{col.label}</span>
-                            </label>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-
-                {/* Pie del modal con confirmación */}
-                <div className="modal-export-footer">
-                  <button
-                    type="button"
-                    className="btn-modal-cancel"
-                    onClick={() => setShowModalExport(false)}
-                    disabled={exportandoExcel}
-                  >
-                    Cancelar
-                  </button>
-                  <button
-                    type="button"
-                    className="btn-modal-confirm-export"
-                    onClick={confirmarExportacionExcel}
-                    disabled={columnasSeleccionadas.length === 0 || exportandoExcel}
-                  >
-                    {exportandoExcel ? (
-                      <>
-                        <span className="export-spinner" />
-                        <span>Generando planilla...</span>
-                      </>
-                    ) : (
-                      <>
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6z" fill="#ffffff" fillOpacity="0.25"/>
-                          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6z" stroke="#ffffff" strokeWidth="2"/>
-                          <path d="M14 2v6h6" stroke="#ffffff" strokeWidth="2"/>
-                          <path d="M9.5 12.5l5 5M14.5 12.5l-5 5" stroke="#ffffff" strokeWidth="2.2" strokeLinecap="round"/>
-                        </svg>
-                        <span>Descargar Excel ({columnasSeleccionadas.length} col.)</span>
-                      </>
-                    )}
-                  </button>
-                </div>
+                      <span>Descargar Excel ({columnasSeleccionadas.length} col.)</span>
+                    </>
+                  )}
+                </button>
               </div>
             </div>
-          )}
+          </div>
+        )}
       </main>
     </div>
   );

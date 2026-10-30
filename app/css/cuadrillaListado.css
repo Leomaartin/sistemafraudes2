@@ -283,39 +283,41 @@
 .cuadrilla-list-wrap {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 14px;
 }
 
 .cuadrilla-list-item {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
-  padding: 16px 24px;
+  padding: 20px 24px;
   background: #ffffff;
   border: 1.5px solid #e2e8f0;
-  border-radius: 14px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
-  transition: all 0.25s ease;
+  border-radius: 16px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
   gap: 20px;
 }
 
 .cuadrilla-list-item:hover {
   border-color: #34966a;
-  box-shadow: 0 6px 18px rgba(52, 150, 106, 0.12);
-  transform: translateY(-1px);
+  box-shadow: 0 8px 24px rgba(52, 150, 106, 0.12);
+  transform: translateY(-2px);
 }
 
-/* ESTADO COMPLETADO - SE PONE GRIS */
+/* ESTADO COMPLETADO - SEÑALIZACIÓN LIMPIA CON UN SOLO TILDE */
 .cuadrilla-list-item.is-completado {
-  background: #f1f5f9 !important;
+  background: #f8fafc !important;
   border-color: #cbd5e1 !important;
+  border-left: 4.5px solid #16a34a !important;
   box-shadow: none !important;
-  opacity: 0.62;
+  opacity: 0.85;
 }
 
 .cuadrilla-list-item.is-completado:hover {
-  opacity: 0.9;
+  opacity: 1;
   border-color: #94a3b8 !important;
+  border-left-color: #15803d !important;
 }
 
 .cuadrilla-list-item.is-completado .cuadrilla-item-nro {
@@ -326,66 +328,196 @@
 
 .cuadrilla-list-item.is-completado .cuadrilla-item-nombre {
   color: #64748b !important;
-  text-decoration: line-through;
 }
 
-.cuadrilla-badge-completado {
-  display: inline-flex;
+/* ESTRUCTURA INTERNA DE INFORMACIÓN EN COLUMNA */
+.cuadrilla-item-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* 1. Header Badges & Tags */
+.cuadrilla-item-header-tags {
+  display: flex;
   align-items: center;
-  gap: 4px;
-  background: #e2e8f0;
-  color: #475569;
-  border: 1px solid #cbd5e1;
-  padding: 3px 8px;
-  border-radius: 6px;
-  font-size: 11.5px;
-  font-weight: 700;
-  text-decoration: none !important;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.cuadrilla-item-nro {
+  display: inline-block;
+  font-family: 'JetBrains Mono', 'Courier New', monospace;
+  font-size: 13px;
+  font-weight: 800;
+  color: #0b5c30;
+  background: #dcfce7;
+  border: 1px solid #bbf7d0;
+  padding: 3px 10px;
+  border-radius: 8px;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
 }
 
 .cuadrilla-badge-titulo-individual {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  background: #fef3c7;
-  color: #92400e;
-  border: 1.5px solid #fcd34d;
   padding: 3px 10px;
   border-radius: 8px;
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.4px;
 }
 
-.cuadrilla-item-info {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  flex-wrap: wrap;
-}
-
-.cuadrilla-item-nro {
+.cuadrilla-badge-ruta {
   display: inline-block;
-  font-size: 13.5px;
+  font-size: 11.5px;
   font-weight: 800;
-  color: #0b5c30;
-  background: #dcfce7;
-  border: 1px solid #bbf7d0;
-  padding: 4px 12px;
+  color: #0369a1;
+  background: #e0f2fe;
+  border: 1px solid #bae6fd;
+  padding: 3px 9px;
   border-radius: 8px;
-  letter-spacing: 0.5px;
   white-space: nowrap;
 }
 
+.cuadrilla-badge-tarifa {
+  display: inline-block;
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #6b21a8;
+  background: #f3e8ff;
+  border: 1px solid #e9d5ff;
+  padding: 3px 9px;
+  border-radius: 8px;
+  white-space: nowrap;
+}
+
+.cuadrilla-badge-estado {
+  display: inline-block;
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #1e293b;
+  background: #f1f5f9;
+  border: 1px solid #cbd5e1;
+  padding: 3px 9px;
+  border-radius: 8px;
+  white-space: nowrap;
+}
+
+.cuadrilla-badge-corte {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 800;
+  color: #b91c1c;
+  background: #fee2e2;
+  border: 1px solid #fca5a5;
+  padding: 3px 9px;
+  border-radius: 8px;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  white-space: nowrap;
+}
+
+/* 2. Nombre del Titular */
 .cuadrilla-item-nombre {
   margin: 0;
-  font-size: 18px;
+  font-size: 19px;
   font-weight: 800;
   color: #0f172a;
   line-height: 1.3;
+  letter-spacing: -0.01em;
+  word-break: break-word;
+}
+
+/* 3. Bloque de Datos Organizados (Grid / Pills) */
+.cuadrilla-item-meta-grid {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.cuadrilla-meta-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 12px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 9px;
+  font-size: 13.5px;
+  color: #334155;
+}
+
+.cuadrilla-meta-pill svg {
+  color: #64748b;
+  flex-shrink: 0;
+}
+
+.cuadrilla-meta-label {
+  font-size: 11.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  color: #64748b;
+  letter-spacing: 0.04em;
+}
+
+.cuadrilla-meta-value {
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.cuadrilla-meta-value.mono {
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 800;
+  color: #0b5c30;
+}
+
+.cuadrilla-meta-sin-dato {
+  font-size: 12.5px;
+  color: #94a3b8;
+  font-style: italic;
+}
+
+/* 4. Observaciones limpias */
+.cuadrilla-item-obs-box {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  background: #fffbeb;
+  border: 1px solid #fef3c7;
+  border-left: 3.5px solid #f59e0b;
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-size: 13px;
+  color: #78350f;
+  line-height: 1.4;
+  margin-top: 2px;
+}
+
+.cuadrilla-item-obs-box svg {
+  color: #d97706;
+  margin-top: 2px;
+  flex-shrink: 0;
+}
+
+.cuadrilla-obs-title {
+  font-weight: 800;
+  font-size: 11.5px;
+  text-transform: uppercase;
+  color: #92400e;
+  letter-spacing: 0.03em;
+  flex-shrink: 0;
+}
+
+.cuadrilla-obs-text {
+  font-weight: 600;
+  color: #451a03;
   word-break: break-word;
 }
 
@@ -395,43 +527,67 @@
   align-items: center;
   gap: 10px;
   flex-shrink: 0;
+  align-self: center;
 }
 
-/* Botón de Completado */
+/* Botón de Completado - UN SOLO TILDE */
 .cuadrilla-btn-completar {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: 8px;
   background: #ffffff;
   color: #334155;
   border: 1.5px solid #cbd5e1;
-  padding: 13px 18px;
+  padding: 12px 18px;
   border-radius: 12px;
   font-size: 14px;
   font-weight: 700;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
   white-space: nowrap;
   font-family: inherit;
 }
 
 .cuadrilla-btn-completar:hover {
-  background: #dcfce7;
+  background: #ecfdf5;
   border-color: #86efac;
   color: #166534;
+  transform: translateY(-1px);
 }
 
+.cuadrilla-btn-completar svg {
+  stroke-width: 2.8;
+  color: #64748b;
+  transition: color 0.2s ease;
+}
+
+.cuadrilla-btn-completar:hover svg {
+  color: #16a34a;
+}
+
+/* Estado activo: verde nítido con el tilde único */
 .cuadrilla-btn-completar.is-active {
-  background: #e2e8f0;
-  border-color: #cbd5e1;
-  color: #475569;
+  background: #ecfdf5 !important;
+  border-color: #86efac !important;
+  color: #15803d !important;
+  font-weight: 800 !important;
+  box-shadow: 0 2px 8px rgba(22, 163, 74, 0.15);
+}
+
+.cuadrilla-btn-completar.is-active svg {
+  color: #16a34a !important;
 }
 
 .cuadrilla-btn-completar.is-active:hover {
-  background: #fee2e2;
-  border-color: #fca5a5;
-  color: #991b1b;
+  background: #fee2e2 !important;
+  border-color: #fca5a5 !important;
+  color: #b91c1c !important;
+  box-shadow: 0 2px 8px rgba(185, 28, 28, 0.15);
+}
+
+.cuadrilla-btn-completar.is-active:hover svg {
+  color: #dc2626 !important;
 }
 
 /* Botón Abrir Ficha */
@@ -439,15 +595,15 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
+  gap: 8px;
   background: linear-gradient(135deg, #1e293b, #0f172a);
   color: #ffffff !important;
-  padding: 13px 26px;
+  padding: 12px 20px;
   border-radius: 12px;
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 800;
   text-decoration: none;
-  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.25);
+  box-shadow: 0 3px 12px rgba(15, 23, 42, 0.2);
   transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
   white-space: nowrap;
 }
@@ -455,7 +611,7 @@
 .cuadrilla-btn-abrir-ficha:hover {
   background: linear-gradient(135deg, #334155, #1e293b);
   transform: translateY(-2px);
-  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.35);
+  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.3);
 }
 
 .cuadrilla-btn-abrir-ficha:active {
@@ -467,15 +623,15 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: 7px;
   background: linear-gradient(135deg, #0284c7, #0369a1);
   color: #ffffff !important;
   padding: 12px 18px;
   border-radius: 12px;
-  font-size: 14.5px;
+  font-size: 14px;
   font-weight: 800;
   text-decoration: none;
-  box-shadow: 0 4px 12px rgba(2, 132, 199, 0.3);
+  box-shadow: 0 3px 10px rgba(2, 132, 199, 0.25);
   transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
   white-space: nowrap;
 }
@@ -483,14 +639,16 @@
 .cuadrilla-btn-gps:hover {
   background: linear-gradient(135deg, #0369a1, #075985);
   transform: translateY(-2px);
-  box-shadow: 0 6px 16px rgba(2, 132, 199, 0.4);
+  box-shadow: 0 6px 14px rgba(2, 132, 199, 0.35);
 }
 
 .cuadrilla-btn-gps:active {
   transform: scale(0.98);
 }
 
-/* Adaptación móvil y tablet - PRIORIZADO PARA CELULAR */
+/* ==========================================================
+   ADAPTACIÓN MÓVIL Y TABLET - PRIORIZADO PARA CELULAR
+   ========================================================== */
 @media (max-width: 768px) {
   .cuadrilla-view-container {
     padding: 12px 8px 45px 8px;
@@ -502,24 +660,30 @@
   }
 
   .cuadrilla-header-bar {
-    margin-bottom: 16px;
-    padding-bottom: 14px;
+    margin-bottom: 14px;
+    padding-bottom: 12px;
     gap: 10px;
   }
 
   .cuadrilla-title-block h1 {
-    font-size: 20px;
+    font-size: 19px;
   }
 
   .cuadrilla-subtitle {
+    font-size: 12.5px;
+  }
+
+  .cuadrilla-listado-tab {
+    padding: 7px 13px;
     font-size: 13px;
   }
 
+  /* Card de Usuario en Celular: Distribución Perfecta */
   .cuadrilla-list-item {
     flex-direction: column;
     align-items: stretch;
     gap: 12px;
-    padding: 14px 12px;
+    padding: 16px 14px;
     border-radius: 14px;
     box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
   }
@@ -527,13 +691,65 @@
   .cuadrilla-item-info {
     flex-direction: column;
     align-items: flex-start;
+    gap: 10px;
+    width: 100%;
+  }
+
+  .cuadrilla-item-header-tags {
+    display: flex;
+    align-items: center;
     gap: 6px;
+    flex-wrap: wrap;
     width: 100%;
   }
 
   .cuadrilla-item-nombre {
-    font-size: 17px;
-    line-height: 1.3;
+    font-size: 17.5px;
+    line-height: 1.35;
+    margin: 2px 0 0 0;
+    color: #0f172a;
+  }
+
+  /* Datos distribuidos en celular: Domicilio y Medidor apilados y legibles */
+  .cuadrilla-item-meta-grid {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    width: 100%;
+    margin-top: 2px;
+  }
+
+  .cuadrilla-meta-pill {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 9px 12px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .cuadrilla-meta-pill.cuadrilla-meta-domicilio {
+    align-items: flex-start;
+  }
+
+  .cuadrilla-meta-pill.cuadrilla-meta-domicilio svg {
+    margin-top: 2px;
+  }
+
+  .cuadrilla-meta-value {
+    word-break: break-word;
+    flex: 1;
+  }
+
+  .cuadrilla-item-obs-box {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 8px 10px;
+    font-size: 12.5px;
   }
 
   /* Acciones en celular: 2 botones (GPS + Ficha) arriba, y botón de Completar grande abajo */
@@ -543,6 +759,16 @@
     gap: 8px !important;
     width: 100% !important;
     margin-top: 4px;
+    align-self: stretch;
+  }
+
+  .cuadrilla-btn-gps,
+  .cuadrilla-btn-abrir-ficha {
+    width: 100% !important;
+    min-height: 46px !important;
+    font-size: 13.5px !important;
+    padding: 10px 8px !important;
+    justify-content: center !important;
   }
 
   .cuadrilla-btn-completar {
@@ -551,13 +777,27 @@
     min-height: 50px !important;
     font-size: 15.5px !important;
     font-weight: 800 !important;
+    justify-content: center !important;
   }
+}
+/* Contenedor y fecha en rojo para usuarios en corte */
+.cuadrilla-badge-corte-contenedor {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
 
-  .cuadrilla-btn-gps,
-  .cuadrilla-btn-abrir-ficha {
-    width: 100% !important;
-    min-height: 48px !important;
-    font-size: 14px !important;
-    padding: 10px 12px !important;
-  }
+.cuadrilla-fecha-corte-rojo {
+  display: inline-flex;
+  align-items: center;
+  color: #dc2626;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  background: #fef2f2;
+  border: 1px solid #fca5a5;
+  padding: 2px 7px;
+  border-radius: 6px;
+  white-space: nowrap;
 }

@@ -525,7 +525,8 @@ main h3 {
   color: #0e7490;
 }
 
-.chip-nombre, .chip-numero {
+.chip-nombre,
+.chip-numero {
   background: #f1f5f9;
   border: 1px solid #cbd5e1;
   color: #334155;
@@ -840,9 +841,12 @@ main h3 {
 }
 
 @keyframes pulse-corte {
-  0%, 100% {
+
+  0%,
+  100% {
     opacity: 1;
   }
+
   50% {
     opacity: 0.85;
   }
@@ -956,6 +960,7 @@ main h3 {
 .badge-user-estado.estado-corte {
   color: #dc2626 !important;
 }
+
 .badge-user-estado.estado-corte .estado-bullet,
 .estado-bullet.bullet-corte {
   background: #ef4444 !important;
@@ -966,6 +971,7 @@ main h3 {
 .badge-user-estado.estado-fraude {
   color: #15803d !important;
 }
+
 .badge-user-estado.estado-fraude .estado-bullet,
 .estado-bullet.bullet-fraude {
   background: #22c55e !important;
@@ -975,6 +981,7 @@ main h3 {
 .badge-user-estado.estado-reconectado {
   color: #0284c7 !important;
 }
+
 .badge-user-estado.estado-reconectado .estado-bullet,
 .estado-bullet.bullet-reconectado {
   background: #0ea5e9 !important;
@@ -985,6 +992,7 @@ main h3 {
 .badge-user-estado.estado-sin-estado {
   color: #64748b !important;
 }
+
 .badge-user-estado.estado-sin-estado .estado-bullet,
 .estado-bullet.bullet-sin-estado {
   background: #94a3b8 !important;
@@ -994,6 +1002,7 @@ main h3 {
 .badge-user-estado.estado-sin-fraude {
   color: #059669 !important;
 }
+
 .badge-user-estado.estado-sin-fraude .estado-bullet,
 .estado-bullet.bullet-sin-fraude {
   background: #10b981 !important;
@@ -1004,6 +1013,7 @@ main h3 {
 .badge-user-estado.estado-suspendido {
   color: #b45309 !important;
 }
+
 .badge-user-estado.estado-notificado .estado-bullet,
 .badge-user-estado.estado-suspendido .estado-bullet {
   background: #eab308 !important;
@@ -1012,6 +1022,7 @@ main h3 {
 .badge-user-estado.estado-baja {
   color: #b91c1c !important;
 }
+
 .badge-user-estado.estado-baja .estado-bullet {
   background: #ef4444 !important;
 }
@@ -1858,6 +1869,7 @@ main h3 {
   from {
     opacity: 0;
   }
+
   to {
     opacity: 1;
   }
@@ -1882,6 +1894,7 @@ main h3 {
     opacity: 0;
     transform: translateY(20px) scale(0.97);
   }
+
   to {
     opacity: 1;
     transform: translateY(0) scale(1);
@@ -2252,11 +2265,11 @@ main h3 {
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
 }
 
-.styling-switch-checkbox:checked + .styling-switch-slider {
+.styling-switch-checkbox:checked+.styling-switch-slider {
   background-color: #107c41;
 }
 
-.styling-switch-checkbox:checked + .styling-switch-slider:before {
+.styling-switch-checkbox:checked+.styling-switch-slider:before {
   transform: translateX(20px);
 }
 
@@ -2276,6 +2289,25 @@ main h3 {
     transform: rotate(360deg);
   }
 }
+/* Contenedor y fecha en rojo para usuarios marcados para corte */
+.badge-corte-wrap {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
 
-
-
+.texto-fecha-corte {
+  display: inline-flex;
+  align-items: center;
+  color: #dc2626;
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  background: #fef2f2;
+  border: 1px solid #fca5a5;
+  padding: 2px 7px;
+  border-radius: 6px;
+  white-space: nowrap;
+  box-shadow: 0 1px 3px rgba(220, 38, 38, 0.12);
+}

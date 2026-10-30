@@ -11,6 +11,8 @@ import {
   formatearObservacionesParaGuardar,
   formatearAFechaInput,
   formatearDesdeFechaInput,
+  calcularFechaVtoUnaSemana,
+  ordenarObservacionesDescendente,
 } from "@/lib/observaciones";
 import { formatFileSize } from "@/lib/imageUtils";
 
@@ -47,7 +49,9 @@ export default function CrudUsers({
   const [tarifaId, setTarifaId] = useState("");
   const [rubroComercio, setRubroComercio] = useState("");
   const [nombreComercio, setNombreComercio] = useState("");
-  const [fechaVto, setFechaVto] = useState("");
+  const [fechaVto, setFechaVto] = useState(() =>
+    calcularFechaVtoUnaSemana(obtenerFechaActualFormateada())
+  );
   const [paraCorte, setParaCorte] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -63,7 +67,7 @@ export default function CrudUsers({
   const [esDepartamento, setEsDepartamento] = useState(false);
   const [idEstadoDepto, setIdEstadoDepto] = useState<number | null>(null);
 
-  // Múltiples observaciones con fecha automática
+  // Múltiples observaciones con fecha automática (siempre la más nueva arriba)
   const [observacionesList, setObservacionesList] = useState<ObservacionItem[]>([
     { id: "obs-1", texto: "", fecha: obtenerFechaActualFormateada() },
   ]);
@@ -75,14 +79,16 @@ export default function CrudUsers({
   };
 
   const handleAddObservacion = () => {
-    setObservacionesList((prev) => [
-      ...prev,
-      {
-        id: `obs-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`,
-        texto: "",
-        fecha: obtenerFechaActualFormateada(),
-      },
-    ]);
+    const fechaActual = obtenerFechaActualFormateada();
+    const nuevaObs: ObservacionItem = {
+      id: `obs-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`,
+      texto: "",
+      fecha: fechaActual,
+    };
+    // Salga primero la más nueva y abajo la viejita
+    setObservacionesList((prev) => [nuevaObs, ...prev]);
+    // Fecha de vto automática a una semana de la observación cargada (editable libremente)
+    setFechaVto(calcularFechaVtoUnaSemana(fechaActual));
   };
 
   const handleUpdateObservacion = (id: string, texto: string) => {
@@ -92,9 +98,12 @@ export default function CrudUsers({
   };
 
   const handleUpdateFechaObservacion = (id: string, fecha: string) => {
-    setObservacionesList((prev) =>
-      prev.map((item) => (item.id === id ? { ...item, fecha } : item))
-    );
+    setObservacionesList((prev) => {
+      const updated = prev.map((item) => (item.id === id ? { ...item, fecha } : item));
+      return ordenarObservacionesDescendente(updated);
+    });
+    // Se actualiza automáticamente a una semana de la fecha de la observación
+    setFechaVto(calcularFechaVtoUnaSemana(fecha));
   };
 
   const handleRemoveObservacion = (id: string) => {
@@ -130,12 +139,13 @@ export default function CrudUsers({
   };
 
   const resetForm = () => {
+    const hoy = obtenerFechaActualFormateada();
     setNombre("");
     setNroUsuario("");
     setDomicilio("");
     setMedidor("");
     setRuta("");
-    setFechaVto("");
+    setFechaVto(calcularFechaVtoUnaSemana(hoy));
     setMaps("");
     setLatitud(null);
     setLongitud(null);
@@ -148,7 +158,7 @@ export default function CrudUsers({
     setIdEstadoDepto(null);
     setParaCorte(false);
     setObservacionesList([
-      { id: "obs-1", texto: "", fecha: obtenerFechaActualFormateada() },
+      { id: "obs-1", texto: "", fecha: hoy },
     ]);
     fotosSeleccionadas.forEach((f) => URL.revokeObjectURL(f.previewUrl));
     setFotosSeleccionadas([]);
@@ -356,12 +366,18 @@ export default function CrudUsers({
             </div>
 
             <div className="input-group">
-              <label htmlFor="fechaVto">Fecha Vto (Plazo de Pago)</label>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                <label htmlFor="fechaVto">Fecha Vto (Plazo de Pago)</label>
+                <span style={{ fontSize: "11px", color: "#64748b", fontWeight: 500 }}>
+                  Automático +1 sem de obs (editable)
+                </span>
+              </div>
               <input
                 id="fechaVto"
                 type="date"
                 value={fechaVto}
                 onChange={(e) => setFechaVto(e.target.value)}
+                title="Fecha de vencimiento calculada automáticamente a una semana de la observación. Puedes modificarla si lo deseas."
               />
             </div>
 

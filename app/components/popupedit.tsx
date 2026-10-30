@@ -14,6 +14,8 @@ import {
   formatearObservacionesParaGuardar,
   formatearAFechaInput,
   formatearDesdeFechaInput,
+  calcularFechaVtoUnaSemana,
+  ordenarObservacionesDescendente,
 } from "@/lib/observaciones";
 import {
   ImagenItem,
@@ -90,14 +92,20 @@ export default function PopupEdit({
   };
 
   const handleAddObservacion = () => {
-    setObservacionesList((prev) => [
+    const fechaActual = obtenerFechaActualFormateada();
+    const nuevaObs: ObservacionItem = {
+      id: `obs-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`,
+      texto: "",
+      fecha: fechaActual,
+    };
+    // Salga primero la más nueva y abajo la viejita
+    setObservacionesList((prev) => [nuevaObs, ...prev]);
+    // Fecha de vto automática a una semana de la observación que cargamos (editable)
+    const vtoCalculado = calcularFechaVtoUnaSemana(fechaActual);
+    setFormData((prev) => ({
       ...prev,
-      {
-        id: `obs-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`,
-        texto: "",
-        fecha: obtenerFechaActualFormateada(),
-      },
-    ]);
+      fechaVto: vtoCalculado,
+    }));
   };
 
   const handleUpdateObservacion = (id: string, texto: string) => {
@@ -107,9 +115,15 @@ export default function PopupEdit({
   };
 
   const handleUpdateFechaObservacion = (id: string, fecha: string) => {
-    setObservacionesList((prev) =>
-      prev.map((item) => (item.id === id ? { ...item, fecha } : item))
-    );
+    setObservacionesList((prev) => {
+      const updated = prev.map((item) => (item.id === id ? { ...item, fecha } : item));
+      return ordenarObservacionesDescendente(updated);
+    });
+    // Se actualiza automáticamente a una semana de la fecha de la observación
+    setFormData((prev) => ({
+      ...prev,
+      fechaVto: calcularFechaVtoUnaSemana(fecha),
+    }));
   };
 
   const handleRemoveObservacion = (id: string) => {
@@ -557,13 +571,19 @@ export default function PopupEdit({
             </div>
 
             <div className="input-group">
-              <label htmlFor="edit-fechavto">Fecha Vto (Plazo de Pago)</label>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                <label htmlFor="edit-fechavto">Fecha Vto (Plazo de Pago)</label>
+                <span style={{ fontSize: "11px", color: "#64748b", fontWeight: 500 }}>
+                  Automático +1 sem de obs (editable)
+                </span>
+              </div>
               <input
                 id="edit-fechavto"
                 name="fechaVto"
                 type="date"
                 value={formData.fechaVto}
                 onChange={handleChange}
+                title="Fecha de vencimiento calculada automáticamente a una semana de la observación. Puedes modificarla si lo deseas."
               />
             </div>
 

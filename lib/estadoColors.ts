@@ -218,6 +218,32 @@ export const ESTADOS_MAPA_CONFIG: EstadoColorDef[] = [
     emoji: "⚠️", // Emoji de importante solicitado
     ids: [13],
   },
+  {
+    key: "zona_enganche",
+    nombre: "ZONA DE ENGANCHE / PRECARIA",
+    colorName: "Ámbar",
+    bg: "#d97706", // Ámbar vibrante
+    text: "#ffffff",
+    border: "#b45309",
+    badgeBg: "#fef3c7",
+    badgeText: "#92400e",
+    dotColor: "#f59e0b",
+    emoji: "⚡",
+    ids: [22],
+  },
+  {
+    key: "fuerza_publica",
+    nombre: "REQUIERE FUERZA PÚBLICA",
+    colorName: "Azul Seguridad",
+    bg: "#1e3a8a", // Azul marino oscuro policial
+    text: "#ffffff",
+    border: "#172554",
+    badgeBg: "#dbeafe",
+    badgeText: "#1e3a8a",
+    dotColor: "#2563eb",
+    emoji: "👮‍♂️",
+    ids: [23],
+  },
 ];
 
 /**
@@ -255,6 +281,24 @@ export function obtenerConfigEstadoPorUsuario(estado?: { id?: number; nombre?: s
     const cfgRec = ESTADOS_MAPA_CONFIG.find((e) => e.key === "reconectado")!;
     return {
       ...cfgRec,
+      nombre: estado.nombre,
+    };
+  }
+
+  // 3. Prioridad: Zona de enganche / precaria
+  if (nombre.includes("ENGANCHE") || nombre.includes("PRECARIA")) {
+    const cfgZona = ESTADOS_MAPA_CONFIG.find((e) => e.key === "zona_enganche")!;
+    return {
+      ...cfgZona,
+      nombre: estado.nombre,
+    };
+  }
+
+  // 4. Prioridad: Requiere Fuerza Pública
+  if (nombre.includes("FUERZA")) {
+    const cfgFuerza = ESTADOS_MAPA_CONFIG.find((e) => e.key === "fuerza_publica")!;
+    return {
+      ...cfgFuerza,
       nombre: estado.nombre,
     };
   }

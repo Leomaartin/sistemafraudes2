@@ -15,7 +15,11 @@ export interface UsuarioItem {
   longitud?: number | null;
   maps?: string | null;
   paraCorte?: boolean;
+  fechaCorte?: string | Date | null;
   completado?: boolean;
+  observaciones?: string | null;
+  tarifa?: { id: number; nombre: string } | null;
+  estado?: { id: number; nombre: string } | null;
 }
 
 export interface ListadoItemType {
@@ -60,6 +64,20 @@ interface VistaCuadrillaProps {
   usuarios: UsuarioItem[];
   cargando: boolean;
   onRefresh: () => void;
+}
+
+function formatearFechaCorte(fecha?: string | Date | null): string {
+  if (!fecha) return "";
+  try {
+    const d = new Date(fecha);
+    if (isNaN(d.getTime())) return "";
+    const dia = String(d.getDate()).padStart(2, "0");
+    const mes = String(d.getMonth() + 1).padStart(2, "0");
+    const anio = d.getFullYear();
+    return `${dia}/${mes}/${anio}`;
+  } catch {
+    return "";
+  }
 }
 
 function getTituloBadgeStyle(titulo?: string | null) {
@@ -235,10 +253,10 @@ export default function VistaCuadrilla({
         prev.map((l) =>
           l.id === listadoId
             ? {
-                ...l,
-                completado: nuevoEstado,
-                fechaCompletado: nuevoEstado ? new Date().toISOString() : null,
-              }
+              ...l,
+              completado: nuevoEstado,
+              fechaCompletado: nuevoEstado ? new Date().toISOString() : null,
+            }
             : l
         )
       );
@@ -399,7 +417,7 @@ export default function VistaCuadrilla({
                     background: activeListado.completado ? "#15803d" : undefined,
                   }}
                 >
-                  {activeListado.completado ? "✓ Listado Completado" : "Listado Asignado"}
+                  {activeListado.completado ? "Listado Completado" : "Listado Asignado"}
                 </span>
                 <span>{activeListado.titulo}</span>
               </h2>
@@ -511,8 +529,8 @@ export default function VistaCuadrilla({
                     {actualizandoListado
                       ? "Actualizando..."
                       : activeListado.completado
-                      ? "Desmarcar Lista Completada"
-                      : "Marcar Lista como Completada"}
+                        ? "Desmarcar Lista Completada"
+                        : "Marcar Lista como Completada"}
                   </span>
                 </button>
               </div>
@@ -654,10 +672,10 @@ export default function VistaCuadrilla({
               const navUrl = (u.latitud && u.longitud)
                 ? `https://www.google.com/maps?q=${u.latitud},${u.longitud}`
                 : u.maps && u.maps.startsWith("http")
-                ? u.maps
-                : u.domicilio
-                ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${u.domicilio}, Zarate, Buenos Aires`)}`
-                : null;
+                  ? u.maps
+                  : u.domicilio
+                    ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${u.domicilio}, Zarate, Buenos Aires`)}`
+                    : null;
 
               return (
                 <div
@@ -665,9 +683,10 @@ export default function VistaCuadrilla({
                   className={`cuadrilla-list-item ${isCompletado ? "is-completado" : ""}`}
                 >
                   <div className="cuadrilla-item-info">
-                    <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap", width: "100%" }}>
+                    {/* 1. Header con badges alineados */}
+                    <div className="cuadrilla-item-header-tags">
                       <span className="cuadrilla-item-nro">
-                        Usuario #{u.nroUsuario || u.id}
+                        N° {u.nroUsuario || u.id}
                       </span>
                       {(u as any).tituloIndividual && badgeStyle && (
                         <span
@@ -676,13 +695,6 @@ export default function VistaCuadrilla({
                             background: badgeStyle.bg,
                             color: badgeStyle.color,
                             border: `1.5px solid ${badgeStyle.border}`,
-                            fontWeight: 800,
-                            padding: "4px 10px",
-                            borderRadius: "8px",
-                            fontSize: "12.5px",
-                            display: "inline-flex",
-                            alignItems: "center",
-                            gap: "5px",
                           }}
                           title="Tarea asignada a este usuario"
                         >
@@ -691,38 +703,82 @@ export default function VistaCuadrilla({
                         </span>
                       )}
                       {u.ruta && (
-                        <span style={{ fontSize: "11.5px", color: "#0369a1", background: "#e0f2fe", padding: "3px 8px", borderRadius: "6px", fontWeight: 800 }}>
+                        <span className="cuadrilla-badge-ruta" title={`Ruta ${u.ruta}`}>
                           Ruta {u.ruta}
                         </span>
                       )}
-                      {isCompletado && (
-                        <span className="cuadrilla-badge-completado">
-                          ✓ Completado
+                      {u.tarifa?.nombre && (
+                        <span className="cuadrilla-badge-tarifa" title={`Tarifa: ${u.tarifa.nombre}`}>
+                          {u.tarifa.nombre}
                         </span>
+                      )}
+                      {u.estado?.nombre && (
+                        <span className="cuadrilla-badge-estado" title={`Estado: ${u.estado.nombre}`}>
+                          {u.estado.nombre}
+                        </span>
+                      )}
+                      {u.paraCorte && (
+                        <div className="cuadrilla-badge-corte-contenedor">
+                          <span className="cuadrilla-badge-corte" title="Usuario marcado para corte">
+                            ✂️ PARA CORTE
+                          </span>
+                          {u.fechaCorte && (
+                            <span className="cuadrilla-fecha-corte-rojo" title="Fecha en que se marcó para corte">
+                              ({formatearFechaCorte(u.fechaCorte)})
+                            </span>
+                          )}
+                        </div>
                       )}
                     </div>
 
+                    {/* 2. Nombre del Titular destacado */}
                     <h2 className="cuadrilla-item-nombre">
                       {u.nombre || "Sin Nombre de Titular"}
                     </h2>
 
-                    {u.domicilio && (
-                      <span style={{ fontSize: "14px", color: "#475569", fontWeight: 600, display: "flex", alignItems: "center", gap: "5px" }}>
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#64748b" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                          <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
-                          <circle cx="12" cy="10" r="3" />
-                        </svg>
-                        <span>{u.domicilio}</span>
-                      </span>
-                    )}
+                    {/* 3. Bloque de Datos Organizados (Domicilio, Medidor) */}
+                    <div className="cuadrilla-item-meta-grid">
+                      {u.domicilio ? (
+                        <div className="cuadrilla-meta-pill cuadrilla-meta-domicilio" title="Domicilio del suministro">
+                          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
+                            <circle cx="12" cy="10" r="3" />
+                          </svg>
+                          <span className="cuadrilla-meta-label">Domicilio:</span>
+                          <span className="cuadrilla-meta-value">{u.domicilio}</span>
+                        </div>
+                      ) : (
+                        <div className="cuadrilla-meta-pill cuadrilla-meta-sin-dato">
+                          <span>Sin domicilio</span>
+                        </div>
+                      )}
 
-                    {u.medidor && (
-                      <span style={{ fontSize: "12px", color: "#64748b", fontWeight: 600 }}>
-                        Medidor: <strong style={{ color: "#334155" }}>{u.medidor}</strong>
-                      </span>
+                      {u.medidor && (
+                        <div className="cuadrilla-meta-pill cuadrilla-meta-medidor" title="Número de Medidor">
+                          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                            <rect x="2" y="2" width="20" height="20" rx="4" />
+                            <circle cx="12" cy="12" r="3" />
+                            <line x1="12" y1="2" x2="12" y2="5" />
+                          </svg>
+                          <span className="cuadrilla-meta-label">Medidor:</span>
+                          <strong className="cuadrilla-meta-value mono">{u.medidor}</strong>
+                        </div>
+                      )}
+                    </div>
+
+                    {/* 4. Observaciones si existen (limpias y bien organizadas) */}
+                    {u.observaciones && u.observaciones.trim() && (
+                      <div className="cuadrilla-item-obs-box" title="Observaciones del usuario">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10z" />
+                        </svg>
+                        <span className="cuadrilla-obs-title">Obs:</span>
+                        <span className="cuadrilla-obs-text">{u.observaciones}</span>
+                      </div>
                     )}
                   </div>
 
+                  {/* Acciones de la Card */}
                   <div className="cuadrilla-item-actions">
                     {/* Botón Ver punto en Maps */}
                     {navUrl && (
@@ -737,12 +793,12 @@ export default function VistaCuadrilla({
                           <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
                           <circle cx="12" cy="10" r="3" />
                         </svg>
-                        <span>Ver punto en Maps</span>
+                        <span>Ver en Maps</span>
                       </a>
                     )}
 
                     {/* Botón Abrir Ficha */}
-                    <Link href={fichaUrl} className="cuadrilla-btn-abrir-ficha">
+                    <Link href={fichaUrl} className="cuadrilla-btn-abrir-ficha" title="Abrir Ficha Técnica y Fotos">
                       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
                         <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
                         <circle cx="12" cy="13" r="4" />
@@ -750,7 +806,7 @@ export default function VistaCuadrilla({
                       <span>Ver Ficha</span>
                     </Link>
 
-                    {/* Botón de Completado */}
+                    {/* Botón de Completado - UN SOLO TILDE */}
                     <button
                       type="button"
                       onClick={() =>
@@ -759,8 +815,8 @@ export default function VistaCuadrilla({
                       className={`cuadrilla-btn-completar ${isCompletado ? "is-active" : ""}`}
                       title={
                         isCompletado
-                          ? "Desmarcar para volver a poner como pendiente"
-                          : "Marcar usuario como completado"
+                          ? "Hacé clic para desmarcar y volver a poner como pendiente"
+                          : "Hacé clic para marcar usuario como realizado"
                       }
                     >
                       <svg
@@ -779,7 +835,7 @@ export default function VistaCuadrilla({
                           <circle cx="12" cy="12" r="9" />
                         )}
                       </svg>
-                      <span>{isCompletado ? "✓ Realizado" : "Marcar Realizado"}</span>
+                      <span>{isCompletado ? "Realizado" : "Marcar Realizado"}</span>
                     </button>
                   </div>
                 </div>

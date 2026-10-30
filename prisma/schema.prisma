@@ -26,6 +26,7 @@ model Usuario {
   esDepartamento Boolean   @default(false)
   idEstadoDepto  Int?
   paraCorte      Boolean   @default(false)
+  fechaCorte     DateTime?
   completado     Boolean   @default(false)
 
   rubroComercio  String?
