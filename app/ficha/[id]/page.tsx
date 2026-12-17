@@ -86,10 +86,11 @@ export default async function FichaUsuarioPage({ params }: PageProps) {
   let itemAsignadoCuadrilla: any = null;
 
   if (!esAdmin && session.role === "cuadrilla") {
-    const estaEnCuadrilla = usuario.cuadrillas.some((c) => c.id === session.cuadrillaId);
-    itemAsignadoCuadrilla = usuario.listadoItems?.find(
-      (item) => item.listado?.idCuadrilla === session.cuadrillaId
-    );
+    const cuadrillaId = session.cuadrillaId;
+    const estaEnCuadrilla = !!cuadrillaId && usuario.cuadrillas.some((c) => c.id === cuadrillaId);
+    itemAsignadoCuadrilla = cuadrillaId
+      ? usuario.listadoItems?.find((item) => item.listado?.idCuadrilla === cuadrillaId)
+      : null;
     const estaEnListado = !!itemAsignadoCuadrilla;
 
     if (!estaEnCuadrilla && !estaEnListado) {
@@ -126,7 +127,7 @@ export default async function FichaUsuarioPage({ params }: PageProps) {
                 href="/usuarios"
                 style={{ display: "block", background: "linear-gradient(135deg, #1e293b, #0f172a)", color: "#ffffff", padding: "13px 20px", borderRadius: "12px", textDecoration: "none", fontWeight: 800, fontSize: "14px", boxShadow: "0 4px 14px rgba(15,23,42,0.25)" }}
               >
-                Ver mis usuarios y listados
+                Ver mis listados
               </a>
               <a
                 href="/api/auth/logout"

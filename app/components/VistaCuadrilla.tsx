@@ -108,8 +108,8 @@ export default function VistaCuadrilla({
   const [filtroEstado, setFiltroEstado] = useState<"todos" | "pendientes" | "completados">("todos");
   const [paginaActual, setPaginaActual] = useState(1);
   const [listados, setListados] = useState<ListadoCuadrillaType[]>([]);
-  const [cargandoListados, setCargandoListados] = useState(false);
-  const [selectedListadoId, setSelectedListadoId] = useState<number | "todos">("todos");
+  const [cargandoListados, setCargandoListados] = useState(true);
+  const [selectedListadoId, setSelectedListadoId] = useState<number | null>(null);
   const [actualizandoListado, setActualizandoListado] = useState(false);
 
   // Clave: idUsuario -> estado completado
@@ -125,50 +125,45 @@ export default function VistaCuadrilla({
       if (res.ok) {
         const data: ListadoCuadrillaType[] = await res.json();
         setListados(data);
-        if (data.length > 0 && selectedListadoId === "todos") {
-          setSelectedListadoId(data[0].id);
-        }
+        setSelectedListadoId((prev) => {
+          if (data.length === 0) return null;
+          if (prev !== null && data.some((l) => l.id === prev)) return prev;
+          return data[0].id;
+        });
       }
     } catch (err) {
       console.error("Error al cargar listados:", err);
     } finally {
       setCargandoListados(false);
     }
-  }, [selectedListadoId]);
+  }, []);
 
   useEffect(() => {
     fetchListados();
-  }, []);
+  }, [fetchListados]);
 
   const handleRefreshAll = () => {
-    onRefresh();
     fetchListados();
   };
 
-  // Listado activo
+  // Listado activo (solo listados asignados)
   const activeListado = useMemo(() => {
-    if (selectedListadoId === "todos") return null;
-    return listados.find((l) => l.id === selectedListadoId) || null;
+    if (listados.length === 0) return null;
+    if (selectedListadoId === null) return listados[0] || null;
+    return listados.find((l) => l.id === selectedListadoId) || listados[0] || null;
   }, [listados, selectedListadoId]);
 
-  // Lista base según listado activo o todos los asignados
+  // Lista base: únicamente los usuarios del listado asignado activo
   const displayUsuarios = useMemo(() => {
-    if (activeListado) {
-      return activeListado.items.map((it) => ({
-        ...it.usuario,
-        tituloIndividual: it.titulo,
-        completado: it.completado,
-        _itemId: it.id,
-        _idListado: activeListado.id,
-      }));
-    }
-    return usuarios.map((u) => ({
-      ...u,
-      tituloIndividual: undefined,
-      _itemId: undefined,
-      _idListado: undefined,
+    if (!activeListado) return [];
+    return activeListado.items.map((it) => ({
+      ...it.usuario,
+      tituloIndividual: it.titulo,
+      completado: it.completado,
+      _itemId: it.id,
+      _idListado: activeListado.id,
     }));
-  }, [activeListado, usuarios]);
+  }, [activeListado]);
 
   // Alternar estado completado con la API sincronizada
   const handleToggleCompletado = async (
@@ -354,49 +349,88 @@ export default function VistaCuadrilla({
           </div>
         </div>
 
+        {/* Estado vacío o cargando cuando no hay listas asignadas */}
+        {cargandoListados && listados.length === 0 ? (
+          <div style={{ textAlign: "center", padding: "64px 20px", color: "#64748b" }}>
+            <div style={{ fontSize: "16px", fontWeight: 700, color: "#0f172a", marginBottom: "6px" }}>
+              Cargando listas asignadas...
+            </div>
+            <p style={{ fontSize: "14px", margin: 0 }}>
+              Buscando listados disponibles para tu cuadrilla.
+            </p>
+          </div>
+        ) : listados.length === 0 ? (
+          <div
+            style={{
+              textAlign: "center",
+              padding: "64px 24px",
+              color: "#64748b",
+              background: "#f8fafc",
+              borderRadius: "16px",
+              border: "1.5px dashed #cbd5e1",
+              marginTop: "8px",
+            }}
+          >
+            <div
+              style={{
+                width: "56px",
+                height: "56px",
+                margin: "0 auto 14px auto",
+                borderRadius: "50%",
+                background: "#e2e8f0",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                color: "#475569",
+              }}
+            >
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />
+                <rect x="8" y="2" width="8" height="4" rx="1" ry="1" />
+              </svg>
+            </div>
+            <div style={{ fontSize: "18px", fontWeight: 800, color: "#0f172a", marginBottom: "6px" }}>
+              Aún no hay listas asignadas
+            </div>
+            <p style={{ fontSize: "14px", margin: 0 }}>
+              Cuando se asigne un listado de trabajo a tu cuadrilla, aparecerá aquí automáticamente.
+            </p>
+          </div>
+        ) : (
+          <>
         {/* Selector de Listados asignados */}
-        {listados.length > 0 && (
-          <div className="cuadrilla-listados-nav">
-            <span style={{ fontSize: "12.5px", fontWeight: 800, color: "#64748b", marginRight: "4px" }}>
-              LISTADOS:
-            </span>
-            {listados.map((l) => {
-              const isActive = selectedListadoId === l.id;
-              return (
-                <button
-                  key={l.id}
-                  type="button"
-                  onClick={() => setSelectedListadoId(l.id)}
-                  className={`cuadrilla-listado-tab ${isActive ? "active" : ""}`}
+        <div className="cuadrilla-listados-nav">
+          <span style={{ fontSize: "12.5px", fontWeight: 800, color: "#64748b", marginRight: "4px" }}>
+            LISTADOS:
+          </span>
+          {listados.map((l) => {
+            const isActive = activeListado?.id === l.id;
+            return (
+              <button
+                key={l.id}
+                type="button"
+                onClick={() => setSelectedListadoId(l.id)}
+                className={`cuadrilla-listado-tab ${isActive ? "active" : ""}`}
+                style={{
+                  borderColor: l.completado ? "#86efac" : undefined,
+                  background: isActive ? undefined : l.completado ? "#f0fdf4" : undefined,
+                }}
+              >
+                {l.completado && <span style={{ color: "#16a34a", fontWeight: 900 }}>✓</span>}
+                <span>{l.titulo}</span>
+                <span
+                  className="cuadrilla-tab-badge"
                   style={{
-                    borderColor: l.completado ? "#86efac" : undefined,
-                    background: isActive ? undefined : l.completado ? "#f0fdf4" : undefined,
+                    background: l.completado ? "#16a34a" : undefined,
+                    color: l.completado ? "#ffffff" : undefined,
                   }}
                 >
-                  {l.completado && <span style={{ color: "#16a34a", fontWeight: 900 }}>✓</span>}
-                  <span>{l.titulo}</span>
-                  <span
-                    className="cuadrilla-tab-badge"
-                    style={{
-                      background: l.completado ? "#16a34a" : undefined,
-                      color: l.completado ? "#ffffff" : undefined,
-                    }}
-                  >
-                    {l.stats ? `${l.stats.completados}/${l.stats.total}` : `${l.items.length}`}
-                  </span>
-                </button>
-              );
-            })}
-            <button
-              type="button"
-              onClick={() => setSelectedListadoId("todos")}
-              className={`cuadrilla-listado-tab ${selectedListadoId === "todos" ? "active" : ""}`}
-            >
-              <span>Todos los Usuarios</span>
-              <span className="cuadrilla-tab-badge">{usuarios.length}</span>
-            </button>
-          </div>
-        )}
+                  {l.stats ? `${l.stats.completados}/${l.stats.total}` : `${l.items.length}`}
+                </span>
+              </button>
+            );
+          })}
+        </div>
 
         {/* Banner de Listado Activo */}
         {activeListado && (
@@ -879,6 +913,8 @@ export default function VistaCuadrilla({
               Siguiente →
             </button>
           </div>
+        )}
+          </>
         )}
       </div>
     </div>

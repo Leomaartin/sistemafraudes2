@@ -42,6 +42,9 @@ export async function GET(req: NextRequest) {
                 paraCorte: true,
                 fechaCorte: true,
                 completado: true,
+                observaciones: true,
+                tarifa: { select: { id: true, nombre: true } },
+                estado: { select: { id: true, nombre: true } },
               },
             },
           },
@@ -193,28 +196,8 @@ export async function POST(req: NextRequest) {
       });
     }
 
-    // 3. Vincular automáticamente la cuadrilla a los usuarios asignados (en la tabla _CuadrillaToUsuario)
-    if (todosLosUsuarios && !filtroRuta) {
-      // Si son todos los usuarios del sistema, vincular con una sola consulta SQL directa
-      await prisma.$executeRawUnsafe(`
-        INSERT INTO "_CuadrillaToUsuario" ("A", "B")
-        SELECT ${idCuadrilla}, "id" FROM "Usuario"
-        ON CONFLICT DO NOTHING;
-      `);
-    } else {
-      // Si es un subconjunto o ruta, vincular en bloques
-      for (let i = 0; i < finalUserIds.length; i += CHUNK_SIZE) {
-        const chunk = finalUserIds.slice(i, i + CHUNK_SIZE);
-        const idsList = chunk.join(",");
-        if (idsList.length > 0) {
-          await prisma.$executeRawUnsafe(`
-            INSERT INTO "_CuadrillaToUsuario" ("A", "B")
-            SELECT ${idCuadrilla}, "id" FROM "Usuario" WHERE "id" IN (${idsList})
-            ON CONFLICT DO NOTHING;
-          `);
-        }
-      }
-    }
+    // El acceso a las fichas para la cuadrilla se otorga automáticamente a través de
+    // la relación ListadoItem -> ListadoCuadrilla sin modificar las cuadrillas asignadas al usuario.
 
     return NextResponse.json({
       success: true,

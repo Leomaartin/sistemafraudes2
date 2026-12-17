@@ -17,7 +17,9 @@ export const metadata: Metadata = {
   title: "Sistema Fraudes Zárate",
   description: "Sistema de Gestión de Deudas, Fraudes y Operaciones",
   icons: {
-    icon: "/img/logo.jpg",
+    icon: [{ url: "/img/logo.png", type: "image/png" }],
+    shortcut: "/img/logo.png",
+    apple: "/img/logo.png",
   },
 };
 
