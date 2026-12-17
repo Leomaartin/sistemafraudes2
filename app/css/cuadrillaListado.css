@@ -1,6 +1,6 @@
 /* ==========================================================
-   VISTA DE CUADRILLA - ESTILO LISTADO SIMPLE Y LIMPIO
-   (Mismos colores y ancho completo que el programa principal)
+   VISTA DE CUADRILLA - DISEÑO SIMPLE, CLARO Y FÁCIL EN CELULAR
+   Pensado para lectura rápida y botones grandes en la calle
    ========================================================== */
 
 .cuadrilla-view-container {
@@ -8,32 +8,48 @@
   background: radial-gradient(circle at 50% 0%, #34966a 0%, #3eb187 60%, #3caf85 100%);
   color: #0f172a;
   font-family: 'Plus Jakarta Sans', 'Outfit', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  padding: 32px 24px 60px 24px;
+  padding: 24px 18px 56px 18px;
   box-sizing: border-box;
 }
 
 .cuadrilla-main-card {
-  max-width: 1400px;
+  max-width: 1100px;
   width: 100%;
   margin: 0 auto;
   background: #ffffff;
-  border-radius: 18px;
-  padding: 28px 32px;
-  box-shadow: 0 10px 35px rgba(0, 0, 0, 0.22);
+  border-radius: 20px;
+  padding: 26px 28px;
+  box-shadow: 0 10px 35px rgba(0, 0, 0, 0.2);
   border: 1px solid rgba(226, 232, 240, 0.9);
   box-sizing: border-box;
 }
 
-/* Header */
+/* ==========================================================
+   CABECERA
+   ========================================================== */
 .cuadrilla-header-bar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding-bottom: 20px;
+  padding-bottom: 18px;
   border-bottom: 2px solid #f1f5f9;
-  margin-bottom: 24px;
+  margin-bottom: 20px;
+  gap: 14px;
   flex-wrap: wrap;
-  gap: 16px;
+}
+
+.cuadrilla-title-block {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.cuadrilla-kicker {
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: #107c41;
+  text-transform: uppercase;
 }
 
 .cuadrilla-title-block h1 {
@@ -42,94 +58,394 @@
   font-weight: 800;
   color: #0f172a;
   letter-spacing: -0.02em;
-}
-
-.cuadrilla-subtitle {
-  margin: 6px 0 0 0;
-  font-size: 14px;
-  font-weight: 700;
-  color: #107c41;
-  display: flex;
-  align-items: center;
-  gap: 8px;
+  line-height: 1.2;
 }
 
 .cuadrilla-header-actions {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
 }
 
 .cuadrilla-btn-header {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  justify-content: center;
+  gap: 7px;
+  min-height: 44px;
   background: #f1f5f9;
-  color: #334155;
-  border: 1px solid #cbd5e1;
+  color: #1e293b;
+  border: 1.5px solid #cbd5e1;
   padding: 9px 16px;
-  border-radius: 10px;
-  font-size: 13.5px;
+  border-radius: 12px;
+  font-size: 14.5px;
   font-weight: 700;
   cursor: pointer;
   text-decoration: none;
-  transition: all 0.2s ease;
+  font-family: inherit;
+  transition: background 0.15s ease, border-color 0.15s ease;
 }
 
-.cuadrilla-btn-header:hover {
+.cuadrilla-btn-header:hover:not(:disabled) {
   background: #e2e8f0;
-  color: #0f172a;
+  border-color: #94a3b8;
+}
+
+.cuadrilla-btn-header:disabled {
+  opacity: 0.6;
+  cursor: wait;
 }
 
 .cuadrilla-btn-logout {
-  background: #fee2e2;
-  color: #991b1b;
+  background: #fef2f2;
+  color: #b91c1c;
   border-color: #fecaca;
 }
 
 .cuadrilla-btn-logout:hover {
-  background: #fca5a5;
-  color: #7f1d1d;
+  background: #fee2e2;
+  border-color: #fca5a5;
 }
 
-/* Buscador */
+/* ==========================================================
+   ESTADO VACÍO / CARGANDO
+   ========================================================== */
+.cuadrilla-empty-state {
+  text-align: center;
+  padding: 56px 22px;
+  color: #475569;
+  background: #f8fafc;
+  border-radius: 16px;
+  border: 2px dashed #cbd5e1;
+  margin-top: 8px;
+}
+
+.cuadrilla-empty-icon {
+  width: 60px;
+  height: 60px;
+  margin: 0 auto 14px auto;
+  border-radius: 50%;
+  background: #e2e8f0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #475569;
+}
+
+.cuadrilla-empty-title {
+  font-size: 19px;
+  font-weight: 800;
+  color: #0f172a;
+  margin-bottom: 8px;
+}
+
+.cuadrilla-empty-text {
+  font-size: 15px;
+  line-height: 1.5;
+  margin: 0;
+  color: #64748b;
+}
+
+/* ==========================================================
+   SELECTOR DE LISTAS (TARJETAS CLARAS SIN SCROLL OCULTO)
+   ========================================================== */
+.cuadrilla-selector-section {
+  margin-bottom: 18px;
+}
+
+.cuadrilla-section-label {
+  font-size: 14px;
+  font-weight: 800;
+  color: #334155;
+  margin-bottom: 10px;
+}
+
+.cuadrilla-listados-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 10px;
+}
+
+.cuadrilla-listado-choice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  min-height: 50px;
+  padding: 11px 14px;
+  background: #f8fafc;
+  color: #334155;
+  border: 2px solid #cbd5e1;
+  border-radius: 14px;
+  font-size: 15px;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+  font-family: inherit;
+  transition: all 0.15s ease;
+}
+
+.cuadrilla-listado-choice:hover {
+  background: #f1f5f9;
+  border-color: #94a3b8;
+}
+
+.cuadrilla-listado-choice.active {
+  background: #ecfdf5;
+  color: #065f46;
+  border-color: #107c41;
+  box-shadow: 0 3px 10px rgba(16, 124, 65, 0.16);
+}
+
+.cuadrilla-listado-choice.is-done:not(.active) {
+  background: #f0fdf4;
+  border-color: #86efac;
+}
+
+.cuadrilla-choice-left {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+.cuadrilla-choice-check {
+  color: #16a34a;
+  font-weight: 900;
+  flex-shrink: 0;
+}
+
+.cuadrilla-choice-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cuadrilla-choice-count {
+  background: #e2e8f0;
+  color: #334155;
+  font-size: 13px;
+  font-weight: 800;
+  padding: 4px 10px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+
+.cuadrilla-listado-choice.active .cuadrilla-choice-count {
+  background: #107c41;
+  color: #ffffff;
+}
+
+/* ==========================================================
+   RESUMEN DE LA LISTA ACTIVA
+   ========================================================== */
+.cuadrilla-banner-listado {
+  background: #f0fdf4;
+  border: 2px solid #86efac;
+  border-radius: 16px;
+  padding: 18px 20px;
+  margin-bottom: 18px;
+}
+
+.cuadrilla-banner-listado.is-done {
+  background: #ecfdf5;
+  border-color: #4ade80;
+}
+
+.cuadrilla-banner-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.cuadrilla-banner-title-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.cuadrilla-banner-tag {
+  display: inline-block;
+  width: fit-content;
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #ffffff;
+  background: #107c41;
+  padding: 4px 10px;
+  border-radius: 8px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.cuadrilla-banner-tag.is-done {
+  background: #15803d;
+}
+
+.cuadrilla-banner-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 800;
+  color: #064e3b;
+  line-height: 1.25;
+}
+
+.cuadrilla-banner-stats {
+  font-size: 15px;
+  color: #1e293b;
+  font-weight: 700;
+  background: #ffffff;
+  padding: 6px 12px;
+  border-radius: 10px;
+  border: 1.5px solid #bbf7d0;
+}
+
+.cuadrilla-banner-desc {
+  margin: 0 0 12px 0;
+  font-size: 14.5px;
+  color: #334155;
+  line-height: 1.45;
+}
+
+.cuadrilla-banner-progress-wrap {
+  width: 100%;
+  height: 12px;
+  background: #dcfce7;
+  border-radius: 999px;
+  overflow: hidden;
+  border: 1px solid #bbf7d0;
+}
+
+.cuadrilla-banner-progress-bar {
+  height: 100%;
+  background: linear-gradient(90deg, #16a34a, #107c41);
+  border-radius: 999px;
+  transition: width 0.3s ease;
+}
+
+.cuadrilla-banner-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1.5px solid #bbf7d0;
+}
+
+.cuadrilla-banner-status-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.cuadrilla-status-chip {
+  font-size: 13.5px;
+  font-weight: 800;
+  color: #334155;
+  background: #ffffff;
+  border: 1.5px solid #cbd5e1;
+  padding: 6px 12px;
+  border-radius: 10px;
+}
+
+.cuadrilla-status-chip.is-done {
+  background: #dcfce7;
+  color: #166534;
+  border-color: #86efac;
+}
+
+.cuadrilla-status-chip.is-locked {
+  background: #f1f5f9;
+  color: #475569;
+}
+
+.cuadrilla-btn-terminar-lista {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 10px 18px;
+  border-radius: 12px;
+  font-size: 14.5px;
+  font-weight: 800;
+  cursor: pointer;
+  font-family: inherit;
+  border: none;
+  background: #107c41;
+  color: #ffffff;
+  box-shadow: 0 3px 10px rgba(16, 124, 65, 0.25);
+  transition: all 0.15s ease;
+}
+
+.cuadrilla-btn-terminar-lista:hover:not(:disabled) {
+  background: #0d6836;
+}
+
+.cuadrilla-btn-terminar-lista.is-done {
+  background: #ffffff;
+  color: #334155;
+  border: 1.5px solid #94a3b8;
+  box-shadow: none;
+}
+
+.cuadrilla-btn-terminar-lista:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+/* ==========================================================
+   BUSCADOR Y FILTROS (SEGMENTO DE 3 BOTONES CLAROS)
+   ========================================================== */
+.cuadrilla-controls-block {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
 .cuadrilla-search-box {
   position: relative;
-  margin-bottom: 18px;
+  width: 100%;
 }
 
 .cuadrilla-search-input {
   width: 100%;
   box-sizing: border-box;
-  padding: 14px 44px 14px 44px;
-  border: 1.5px solid #cbd5e1;
-  border-radius: 12px;
-  font-size: 15px;
+  min-height: 50px;
+  padding: 12px 46px 12px 46px;
+  border: 2px solid #cbd5e1;
+  border-radius: 14px;
+  font-size: 16px;
+  font-weight: 500;
   color: #0f172a;
   background: #f8fafc;
   outline: none;
   font-family: inherit;
-  transition: all 0.2s ease;
+  transition: border-color 0.15s ease, background 0.15s ease;
 }
 
 .cuadrilla-search-input:focus {
-  border-color: #34966a;
+  border-color: #107c41;
   background: #ffffff;
-  box-shadow: 0 0 0 3px rgba(52, 150, 106, 0.18);
+  box-shadow: 0 0 0 3px rgba(16, 124, 65, 0.15);
 }
 
 .cuadrilla-search-icon {
   position: absolute;
-  left: 14px;
+  left: 15px;
   top: 50%;
   transform: translateY(-50%);
   color: #64748b;
-  width: 18px;
-  height: 18px;
   pointer-events: none;
   display: flex;
   align-items: center;
-  justify-content: center;
 }
 
 .cuadrilla-search-clear {
@@ -137,382 +453,384 @@
   right: 12px;
   top: 50%;
   transform: translateY(-50%);
-  background: #e2e8f0;
+  background: #cbd5e1;
   border: none;
-  color: #64748b;
-  width: 24px;
-  height: 24px;
+  color: #0f172a;
+  width: 30px;
+  height: 30px;
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 800;
   cursor: pointer;
 }
 
-.cuadrilla-counter-bar {
-  font-size: 14px;
-  color: #64748b;
-  margin-bottom: 18px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
+.cuadrilla-filter-segment {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  background: #f1f5f9;
+  padding: 6px;
+  border-radius: 14px;
+  border: 1.5px solid #e2e8f0;
 }
 
-.cuadrilla-counter-bar strong {
-  color: #0f172a;
-}
-
-/* SELECTOR DE LISTADOS ASIGNADOS */
-.cuadrilla-listados-nav {
+.cuadrilla-filter-btn {
   display: flex;
   align-items: center;
-  gap: 8px;
-  overflow-x: auto;
-  padding-bottom: 12px;
-  margin-bottom: 18px;
-  border-bottom: 1px dashed #e2e8f0;
-}
-
-.cuadrilla-listado-tab {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  background: #f8fafc;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1.5px solid transparent;
+  background: transparent;
   color: #475569;
-  border: 1.5px solid #cbd5e1;
-  border-radius: 20px;
-  padding: 8px 16px;
-  font-size: 13.5px;
+  font-size: 14.5px;
   font-weight: 700;
   cursor: pointer;
-  white-space: nowrap;
-  transition: all 0.2s ease;
+  font-family: inherit;
+  transition: all 0.15s ease;
+}
+
+.cuadrilla-filter-btn strong {
+  background: #e2e8f0;
+  color: #334155;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.cuadrilla-filter-btn.active {
+  background: #ffffff;
+  color: #065f46;
+  border-color: #107c41;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+}
+
+.cuadrilla-filter-btn.active strong {
+  background: #107c41;
+  color: #ffffff;
+}
+
+/* ==========================================================
+   PAGINACIÓN
+   ========================================================== */
+.cuadrilla-pagination-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.cuadrilla-pagination-bar.bottom {
+  margin-top: 20px;
+  margin-bottom: 0;
+  padding-top: 16px;
+  border-top: 2px solid #f1f5f9;
+}
+
+.cuadrilla-page-btn {
+  min-height: 44px;
+  padding: 8px 16px;
+  border-radius: 12px;
+  border: 1.5px solid #cbd5e1;
+  background: #ffffff;
+  color: #0f172a;
+  font-size: 14.5px;
+  font-weight: 800;
+  cursor: pointer;
   font-family: inherit;
 }
 
-.cuadrilla-listado-tab:hover {
+.cuadrilla-page-btn:disabled {
   background: #f1f5f9;
-  color: #0f172a;
-  border-color: #94a3b8;
+  color: #94a3b8;
+  cursor: not-allowed;
 }
 
-.cuadrilla-listado-tab.active {
-  background: #ecfdf5;
-  color: #065f46;
-  border-color: #34966a;
-  box-shadow: 0 2px 8px rgba(52, 150, 106, 0.15);
-}
-
-.cuadrilla-tab-badge {
-  background: #34966a;
-  color: #ffffff;
-  font-size: 11px;
+.cuadrilla-page-info {
+  font-size: 14.5px;
   font-weight: 800;
-  padding: 2px 7px;
-  border-radius: 10px;
-}
-
-.cuadrilla-listado-tab:not(.active) .cuadrilla-tab-badge {
-  background: #94a3b8;
-}
-
-/* BANNER DE LISTADO ACTIVO */
-.cuadrilla-banner-listado {
-  background: linear-gradient(135deg, #f0fdf4 0%, #ecfdf5 100%);
-  border: 1.5px solid #86efac;
-  border-radius: 14px;
-  padding: 18px 22px;
-  margin-bottom: 20px;
-  box-shadow: 0 4px 12px rgba(16, 124, 65, 0.06);
-}
-
-.cuadrilla-banner-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 12px;
-  margin-bottom: 12px;
-}
-
-.cuadrilla-banner-title {
-  margin: 0;
-  font-size: 18px;
-  font-weight: 800;
-  color: #065f46;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.cuadrilla-banner-tag {
-  font-size: 12px;
-  font-weight: 800;
-  color: #ffffff;
-  background: #107c41;
-  padding: 3px 10px;
-  border-radius: 6px;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-}
-
-.cuadrilla-banner-stats {
-  font-size: 13.5px;
   color: #334155;
-  font-weight: 700;
 }
 
-.cuadrilla-banner-progress-wrap {
-  width: 100%;
-  height: 9px;
-  background: #e2e8f0;
-  border-radius: 6px;
-  overflow: hidden;
-}
-
-.cuadrilla-banner-progress-bar {
-  height: 100%;
-  background: linear-gradient(90deg, #34966a, #107c41);
-  transition: width 0.35s ease;
-}
-
-
-/* LISTADO LIMPIO ANCHO COMPLETO */
+/* ==========================================================
+   TARJETAS DE USUARIOS (JERARQUÍA CLARA Y FÁCIL DE LEER)
+   ========================================================== */
 .cuadrilla-list-wrap {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 16px;
 }
 
 .cuadrilla-list-item {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  padding: 20px 24px;
-  background: #ffffff;
-  border: 1.5px solid #e2e8f0;
-  border-radius: 16px;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
-  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
   gap: 20px;
+  padding: 20px 22px;
+  background: #ffffff;
+  border: 2px solid #cbd5e1;
+  border-radius: 18px;
+  box-shadow: 0 3px 12px rgba(15, 23, 42, 0.06);
+  transition: border-color 0.2s ease, background 0.2s ease;
 }
 
-.cuadrilla-list-item:hover {
-  border-color: #34966a;
-  box-shadow: 0 8px 24px rgba(52, 150, 106, 0.12);
-  transform: translateY(-2px);
-}
-
-/* ESTADO COMPLETADO - SEÑALIZACIÓN LIMPIA CON UN SOLO TILDE */
 .cuadrilla-list-item.is-completado {
-  background: #f8fafc !important;
-  border-color: #cbd5e1 !important;
-  border-left: 4.5px solid #16a34a !important;
-  box-shadow: none !important;
-  opacity: 0.85;
+  background: #f8fafc;
+  border-color: #bbf7d0;
+  border-left: 6px solid #16a34a;
+  box-shadow: none;
 }
 
-.cuadrilla-list-item.is-completado:hover {
-  opacity: 1;
-  border-color: #94a3b8 !important;
-  border-left-color: #15803d !important;
-}
-
-.cuadrilla-list-item.is-completado .cuadrilla-item-nro {
-  background: #e2e8f0 !important;
-  color: #64748b !important;
-  border-color: #cbd5e1 !important;
-}
-
-.cuadrilla-list-item.is-completado .cuadrilla-item-nombre {
-  color: #64748b !important;
-}
-
-/* ESTRUCTURA INTERNA DE INFORMACIÓN EN COLUMNA */
 .cuadrilla-item-info {
   flex: 1;
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 12px;
 }
 
-/* 1. Header Badges & Tags */
-.cuadrilla-item-header-tags {
+/* Fila superior: Orden + N° Usuario + Estado */
+.cuadrilla-card-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.cuadrilla-card-id-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.cuadrilla-order-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 32px;
+  height: 30px;
+  padding: 0 8px;
+  border-radius: 9px;
+  background: #0f172a;
+  color: #ffffff;
+  font-size: 13.5px;
+  font-weight: 800;
+}
+
+.cuadrilla-list-item.is-completado .cuadrilla-order-num {
+  background: #16a34a;
+}
+
+.cuadrilla-item-nro {
+  font-family: 'JetBrains Mono', 'Courier New', monospace;
+  font-size: 14px;
+  font-weight: 800;
+  color: #0b5c30;
+  background: #dcfce7;
+  border: 1.5px solid #bbf7d0;
+  padding: 4px 10px;
+  border-radius: 9px;
+}
+
+.cuadrilla-done-pill {
+  font-size: 13px;
+  font-weight: 800;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: #fef3c7;
+  color: #92400e;
+  border: 1.5px solid #fde68a;
+}
+
+.cuadrilla-done-pill.is-done {
+  background: #dcfce7;
+  color: #166534;
+  border-color: #86efac;
+}
+
+/* Avisos importantes (Tarea o Corte) */
+.cuadrilla-alerts-row {
   display: flex;
   align-items: center;
   gap: 8px;
   flex-wrap: wrap;
-}
-
-.cuadrilla-item-nro {
-  display: inline-block;
-  font-family: 'JetBrains Mono', 'Courier New', monospace;
-  font-size: 13px;
-  font-weight: 800;
-  color: #0b5c30;
-  background: #dcfce7;
-  border: 1px solid #bbf7d0;
-  padding: 3px 10px;
-  border-radius: 8px;
-  letter-spacing: 0.5px;
-  white-space: nowrap;
 }
 
 .cuadrilla-badge-titulo-individual {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  padding: 3px 10px;
-  border-radius: 8px;
-  font-size: 12px;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 10px;
+  font-size: 13.5px;
   font-weight: 800;
   text-transform: uppercase;
-  letter-spacing: 0.4px;
-}
-
-.cuadrilla-badge-ruta {
-  display: inline-block;
-  font-size: 11.5px;
-  font-weight: 800;
-  color: #0369a1;
-  background: #e0f2fe;
-  border: 1px solid #bae6fd;
-  padding: 3px 9px;
-  border-radius: 8px;
-  white-space: nowrap;
-}
-
-.cuadrilla-badge-tarifa {
-  display: inline-block;
-  font-size: 11.5px;
-  font-weight: 800;
-  color: #6b21a8;
-  background: #f3e8ff;
-  border: 1px solid #e9d5ff;
-  padding: 3px 9px;
-  border-radius: 8px;
-  white-space: nowrap;
-}
-
-.cuadrilla-badge-estado {
-  display: inline-block;
-  font-size: 11.5px;
-  font-weight: 800;
-  color: #1e293b;
-  background: #f1f5f9;
-  border: 1px solid #cbd5e1;
-  padding: 3px 9px;
-  border-radius: 8px;
-  white-space: nowrap;
+  letter-spacing: 0.03em;
 }
 
 .cuadrilla-badge-corte {
-  display: inline-block;
-  font-size: 11px;
-  font-weight: 800;
-  color: #b91c1c;
-  background: #fee2e2;
-  border: 1px solid #fca5a5;
-  padding: 3px 9px;
-  border-radius: 8px;
-  text-transform: uppercase;
-  letter-spacing: 0.4px;
-  white-space: nowrap;
-}
-
-/* 2. Nombre del Titular */
-.cuadrilla-item-nombre {
-  margin: 0;
-  font-size: 19px;
-  font-weight: 800;
-  color: #0f172a;
-  line-height: 1.3;
-  letter-spacing: -0.01em;
-  word-break: break-word;
-}
-
-/* 3. Bloque de Datos Organizados (Grid / Pills) */
-.cuadrilla-item-meta-grid {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-
-.cuadrilla-meta-pill {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  padding: 7px 12px;
-  background: #f8fafc;
-  border: 1px solid #e2e8f0;
-  border-radius: 9px;
-  font-size: 13.5px;
-  color: #334155;
+  gap: 5px;
+  font-size: 13px;
+  font-weight: 800;
+  color: #991b1b;
+  background: #fee2e2;
+  border: 1.5px solid #fca5a5;
+  padding: 6px 12px;
+  border-radius: 10px;
+  text-transform: uppercase;
 }
 
-.cuadrilla-meta-pill svg {
-  color: #64748b;
+/* Dirección destacada (lo más importante en el celular) */
+.cuadrilla-address-block {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  padding: 13px 14px;
+  background: #f0fdf4;
+  border: 1.5px solid #bbf7d0;
+  border-radius: 13px;
+  color: #065f46;
+}
+
+.cuadrilla-list-item.is-completado .cuadrilla-address-block {
+  background: #f1f5f9;
+  border-color: #e2e8f0;
+  color: #475569;
+}
+
+.cuadrilla-address-block svg {
   flex-shrink: 0;
+  margin-top: 2px;
+  color: #107c41;
 }
 
-.cuadrilla-meta-label {
+.cuadrilla-list-item.is-completado .cuadrilla-address-block svg {
+  color: #64748b;
+}
+
+.cuadrilla-address-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.cuadrilla-address-label {
   font-size: 11.5px;
   font-weight: 800;
   text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #15803d;
+}
+
+.cuadrilla-list-item.is-completado .cuadrilla-address-label {
   color: #64748b;
+}
+
+.cuadrilla-address-value {
+  font-size: 18px;
+  font-weight: 800;
+  color: #0f172a;
+  line-height: 1.3;
+  word-break: break-word;
+}
+
+/* Titular */
+.cuadrilla-titular-block {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 0 2px;
+}
+
+.cuadrilla-field-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: #64748b;
+  text-transform: uppercase;
   letter-spacing: 0.04em;
 }
 
-.cuadrilla-meta-value {
-  font-weight: 700;
-  color: #0f172a;
+.cuadrilla-item-nombre {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 800;
+  color: #1e293b;
+  line-height: 1.3;
+  word-break: break-word;
 }
 
-.cuadrilla-meta-value.mono {
-  font-family: 'JetBrains Mono', monospace;
+.cuadrilla-list-item.is-completado .cuadrilla-item-nombre,
+.cuadrilla-list-item.is-completado .cuadrilla-address-value {
+  color: #475569;
+}
+
+/* Grilla limpia de datos secundarios */
+.cuadrilla-details-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 8px;
+  background: #f8fafc;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 10px 12px;
+}
+
+.cuadrilla-detail-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.cuadrilla-detail-label {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #64748b;
+  text-transform: uppercase;
+}
+
+.cuadrilla-detail-value {
+  font-size: 14.5px;
   font-weight: 800;
+  color: #0f172a;
+  word-break: break-word;
+}
+
+.cuadrilla-detail-value.mono {
+  font-family: 'JetBrains Mono', 'Courier New', monospace;
   color: #0b5c30;
 }
 
-.cuadrilla-meta-sin-dato {
-  font-size: 12.5px;
-  color: #94a3b8;
-  font-style: italic;
-}
-
-/* 4. Observaciones limpias */
+/* Observaciones */
 .cuadrilla-item-obs-box {
   display: flex;
-  align-items: flex-start;
-  gap: 8px;
+  flex-direction: column;
+  gap: 3px;
   background: #fffbeb;
-  border: 1px solid #fef3c7;
-  border-left: 3.5px solid #f59e0b;
-  padding: 8px 12px;
-  border-radius: 8px;
-  font-size: 13px;
-  color: #78350f;
-  line-height: 1.4;
-  margin-top: 2px;
-}
-
-.cuadrilla-item-obs-box svg {
-  color: #d97706;
-  margin-top: 2px;
-  flex-shrink: 0;
+  border: 1.5px solid #fde68a;
+  border-left: 4px solid #f59e0b;
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-size: 14px;
+  line-height: 1.45;
 }
 
 .cuadrilla-obs-title {
   font-weight: 800;
-  font-size: 11.5px;
+  font-size: 12px;
   text-transform: uppercase;
   color: #92400e;
-  letter-spacing: 0.03em;
-  flex-shrink: 0;
 }
 
 .cuadrilla-obs-text {
@@ -521,283 +839,230 @@
   word-break: break-word;
 }
 
-/* BOTONES DE LA FILA */
+/* ==========================================================
+   BOTONES DE ACCIÓN (GRANDES, CLAROS Y FÁCILES DE TOCAR)
+   ========================================================== */
 .cuadrilla-item-actions {
   display: flex;
-  align-items: center;
+  flex-direction: column;
   gap: 10px;
+  min-width: 230px;
   flex-shrink: 0;
   align-self: center;
 }
 
-/* Botón de Completado - UN SOLO TILDE */
+.cuadrilla-btn-gps,
+.cuadrilla-btn-abrir-ficha,
 .cuadrilla-btn-completar {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  background: #ffffff;
-  color: #334155;
-  border: 1.5px solid #cbd5e1;
-  padding: 12px 18px;
-  border-radius: 12px;
-  font-size: 14px;
-  font-weight: 700;
-  cursor: pointer;
-  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-  white-space: nowrap;
-  font-family: inherit;
-}
-
-.cuadrilla-btn-completar:hover {
-  background: #ecfdf5;
-  border-color: #86efac;
-  color: #166534;
-  transform: translateY(-1px);
-}
-
-.cuadrilla-btn-completar svg {
-  stroke-width: 2.8;
-  color: #64748b;
-  transition: color 0.2s ease;
-}
-
-.cuadrilla-btn-completar:hover svg {
-  color: #16a34a;
-}
-
-/* Estado activo: verde nítido con el tilde único */
-.cuadrilla-btn-completar.is-active {
-  background: #ecfdf5 !important;
-  border-color: #86efac !important;
-  color: #15803d !important;
-  font-weight: 800 !important;
-  box-shadow: 0 2px 8px rgba(22, 163, 74, 0.15);
-}
-
-.cuadrilla-btn-completar.is-active svg {
-  color: #16a34a !important;
-}
-
-.cuadrilla-btn-completar.is-active:hover {
-  background: #fee2e2 !important;
-  border-color: #fca5a5 !important;
-  color: #b91c1c !important;
-  box-shadow: 0 2px 8px rgba(185, 28, 28, 0.15);
-}
-
-.cuadrilla-btn-completar.is-active:hover svg {
-  color: #dc2626 !important;
-}
-
-/* Botón Abrir Ficha */
-.cuadrilla-btn-abrir-ficha {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  background: linear-gradient(135deg, #1e293b, #0f172a);
-  color: #ffffff !important;
-  padding: 12px 20px;
-  border-radius: 12px;
-  font-size: 14px;
+  gap: 9px;
+  min-height: 48px;
+  padding: 12px 16px;
+  border-radius: 13px;
+  font-size: 15px;
   font-weight: 800;
   text-decoration: none;
-  box-shadow: 0 3px 12px rgba(15, 23, 42, 0.2);
-  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-  white-space: nowrap;
+  cursor: pointer;
+  font-family: inherit;
+  box-sizing: border-box;
+  transition: transform 0.12s ease, opacity 0.15s ease, background 0.15s ease;
 }
 
-.cuadrilla-btn-abrir-ficha:hover {
-  background: linear-gradient(135deg, #334155, #1e293b);
-  transform: translateY(-2px);
-  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.3);
-}
-
-.cuadrilla-btn-abrir-ficha:active {
+.cuadrilla-btn-gps:active,
+.cuadrilla-btn-abrir-ficha:active,
+.cuadrilla-btn-completar:active {
   transform: scale(0.98);
 }
 
-/* Botón GPS Navegación */
 .cuadrilla-btn-gps {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  background: linear-gradient(135deg, #0284c7, #0369a1);
+  background: #0284c7;
   color: #ffffff !important;
-  padding: 12px 18px;
-  border-radius: 12px;
-  font-size: 14px;
-  font-weight: 800;
-  text-decoration: none;
+  border: none;
   box-shadow: 0 3px 10px rgba(2, 132, 199, 0.25);
-  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-  white-space: nowrap;
 }
 
 .cuadrilla-btn-gps:hover {
-  background: linear-gradient(135deg, #0369a1, #075985);
-  transform: translateY(-2px);
-  box-shadow: 0 6px 14px rgba(2, 132, 199, 0.35);
+  background: #0369a1;
 }
 
-.cuadrilla-btn-gps:active {
-  transform: scale(0.98);
+.cuadrilla-btn-abrir-ficha {
+  background: #1e293b;
+  color: #ffffff !important;
+  border: none;
+  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.2);
+}
+
+.cuadrilla-btn-abrir-ficha:hover {
+  background: #0f172a;
+}
+
+.cuadrilla-btn-completar {
+  background: #ffffff;
+  color: #166534;
+  border: 2px solid #16a34a;
+}
+
+.cuadrilla-btn-completar:hover {
+  background: #f0fdf4;
+}
+
+.cuadrilla-btn-completar.is-active {
+  background: #16a34a;
+  border-color: #15803d;
+  color: #ffffff;
+  box-shadow: 0 3px 10px rgba(22, 163, 74, 0.25);
+}
+
+.cuadrilla-btn-completar.is-active:hover {
+  background: #15803d;
 }
 
 /* ==========================================================
-   ADAPTACIÓN MÓVIL Y TABLET - PRIORIZADO PARA CELULAR
+   ADAPTACIÓN MÓVIL (CELULARES)
    ========================================================== */
 @media (max-width: 768px) {
   .cuadrilla-view-container {
-    padding: 12px 8px 45px 8px;
+    padding: 10px 8px 40px 8px;
   }
 
   .cuadrilla-main-card {
-    padding: 16px 12px;
-    border-radius: 14px;
+    padding: 16px 14px;
+    border-radius: 16px;
   }
 
   .cuadrilla-header-bar {
-    margin-bottom: 14px;
-    padding-bottom: 12px;
-    gap: 10px;
-  }
-
-  .cuadrilla-title-block h1 {
-    font-size: 19px;
-  }
-
-  .cuadrilla-subtitle {
-    font-size: 12.5px;
-  }
-
-  .cuadrilla-listado-tab {
-    padding: 7px 13px;
-    font-size: 13px;
-  }
-
-  /* Card de Usuario en Celular: Distribución Perfecta */
-  .cuadrilla-list-item {
     flex-direction: column;
     align-items: stretch;
     gap: 12px;
-    padding: 16px 14px;
-    border-radius: 14px;
-    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+    padding-bottom: 14px;
+    margin-bottom: 16px;
   }
 
-  .cuadrilla-item-info {
-    flex-direction: column;
-    align-items: flex-start;
+  .cuadrilla-title-block h1 {
+    font-size: 22px;
+  }
+
+  .cuadrilla-header-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
     gap: 10px;
     width: 100%;
   }
 
-  .cuadrilla-item-header-tags {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    flex-wrap: wrap;
+  .cuadrilla-btn-header {
     width: 100%;
+    min-height: 46px;
+    font-size: 15px;
+  }
+
+  /* Selector de listas: 1 por fila, súper fácil de tocar */
+  .cuadrilla-listados-grid {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .cuadrilla-listado-choice {
+    min-height: 52px;
+    font-size: 15.5px;
+    padding: 12px 14px;
+  }
+
+  /* Banner resumen compacto y ordenado */
+  .cuadrilla-banner-listado {
+    padding: 16px 14px;
+  }
+
+  .cuadrilla-banner-title {
+    font-size: 19px;
+  }
+
+  .cuadrilla-banner-stats {
+    width: 100%;
+    text-align: center;
+    font-size: 15.5px;
+    padding: 8px 10px;
+  }
+
+  .cuadrilla-banner-footer {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .cuadrilla-status-chip {
+    width: 100%;
+    text-align: center;
+    box-sizing: border-box;
+  }
+
+  .cuadrilla-btn-terminar-lista {
+    width: 100%;
+    min-height: 50px;
+    font-size: 15.5px;
+  }
+
+  /* Filtros: 3 botones grandes apilados en texto+número para que nunca se corten */
+  .cuadrilla-filter-btn {
+    flex-direction: column;
+    gap: 4px;
+    min-height: 56px;
+    padding: 8px 4px;
+    font-size: 13.5px;
+  }
+
+  /* Tarjeta de usuario en celular */
+  .cuadrilla-list-item {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 16px 14px;
+    gap: 14px;
+    border-radius: 16px;
+  }
+
+  .cuadrilla-address-value {
+    font-size: 19px;
   }
 
   .cuadrilla-item-nombre {
-    font-size: 17.5px;
-    line-height: 1.35;
-    margin: 2px 0 0 0;
-    color: #0f172a;
+    font-size: 16.5px;
   }
 
-  /* Datos distribuidos en celular: Domicilio y Medidor apilados y legibles */
-  .cuadrilla-item-meta-grid {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 8px;
-    width: 100%;
-    margin-top: 2px;
+  .cuadrilla-details-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    padding: 12px;
   }
 
-  .cuadrilla-meta-pill {
-    width: 100%;
-    box-sizing: border-box;
-    padding: 9px 12px;
-    background: #f8fafc;
-    border: 1px solid #e2e8f0;
-    border-radius: 10px;
-    font-size: 13px;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-
-  .cuadrilla-meta-pill.cuadrilla-meta-domicilio {
-    align-items: flex-start;
-  }
-
-  .cuadrilla-meta-pill.cuadrilla-meta-domicilio svg {
-    margin-top: 2px;
-  }
-
-  .cuadrilla-meta-value {
-    word-break: break-word;
-    flex: 1;
-  }
-
-  .cuadrilla-item-obs-box {
-    width: 100%;
-    box-sizing: border-box;
-    padding: 8px 10px;
-    font-size: 12.5px;
-  }
-
-  /* Acciones en celular: 2 botones (GPS + Ficha) arriba, y botón de Completar grande abajo */
+  /* Acciones en celular: 2 botones grandes arriba (Cómo llegar + Ver Ficha) y 1 botón gigante abajo */
   .cuadrilla-item-actions {
-    display: grid !important;
-    grid-template-columns: 1fr 1fr !important;
-    gap: 8px !important;
-    width: 100% !important;
-    margin-top: 4px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    width: 100%;
+    min-width: 0;
     align-self: stretch;
+    padding-top: 6px;
+    border-top: 1.5px solid #f1f5f9;
   }
 
   .cuadrilla-btn-gps,
   .cuadrilla-btn-abrir-ficha {
-    width: 100% !important;
-    min-height: 46px !important;
-    font-size: 13.5px !important;
-    padding: 10px 8px !important;
-    justify-content: center !important;
+    width: 100%;
+    min-height: 52px;
+    font-size: 15px;
+    padding: 12px 10px;
+  }
+
+  /* Si no hay link de Maps, Ver Ficha ocupa todo el ancho */
+  .cuadrilla-item-actions > .cuadrilla-btn-abrir-ficha:first-child {
+    grid-column: span 2;
   }
 
   .cuadrilla-btn-completar {
-    grid-column: span 2 !important;
-    width: 100% !important;
-    min-height: 50px !important;
-    font-size: 15.5px !important;
-    font-weight: 800 !important;
-    justify-content: center !important;
+    grid-column: span 2;
+    width: 100%;
+    min-height: 56px;
+    font-size: 16px;
   }
-}
-/* Contenedor y fecha en rojo para usuarios en corte */
-.cuadrilla-badge-corte-contenedor {
-  display: inline-flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-.cuadrilla-fecha-corte-rojo {
-  display: inline-flex;
-  align-items: center;
-  color: #dc2626;
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 0.02em;
-  background: #fef2f2;
-  border: 1px solid #fca5a5;
-  padding: 2px 7px;
-  border-radius: 6px;
-  white-space: nowrap;
 }
