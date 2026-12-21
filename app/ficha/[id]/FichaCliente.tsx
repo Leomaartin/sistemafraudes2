@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { formatFechaImagen } from "@/lib/imageUtils";
@@ -23,6 +23,7 @@ interface FichaClienteProps {
     ruta: string | null;
     latitud: number | null;
     longitud: number | null;
+    maps?: string | null;
     observaciones?: string | null;
     estado?: { id: number; nombre: string } | null;
     estadoDepto?: { id: number; nombre: string } | null;
@@ -46,36 +47,276 @@ interface FichaClienteProps {
   imagenes: ImagenItem[];
 }
 
+async function comprimirImagenAJpeg(file: File): Promise<File> {
+  return new Promise((resolve) => {
+    try {
+      const url = URL.createObjectURL(file);
+      const img = new window.Image();
+      img.onload = () => {
+        try {
+          const MAX_DIM = 1920;
+          let { width, height } = img;
+          if (width > MAX_DIM || height > MAX_DIM) {
+            if (width >= height) {
+              height = Math.round((height * MAX_DIM) / width);
+              width = MAX_DIM;
+            } else {
+              width = Math.round((width * MAX_DIM) / height);
+              height = MAX_DIM;
+            }
+          }
+          const canvas = document.createElement("canvas");
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext("2d");
+          if (!ctx) {
+            URL.revokeObjectURL(url);
+            resolve(file);
+            return;
+          }
+          ctx.drawImage(img, 0, 0, width, height);
+          canvas.toBlob(
+            (blob) => {
+              URL.revokeObjectURL(url);
+              if (!blob) {
+                resolve(file);
+                return;
+              }
+              const baseName = (file.name || "foto").replace(/\.[^.]+$/, "");
+              const converted = new File([blob], `${baseName}.jpg`, {
+                type: "image/jpeg",
+              });
+              resolve(converted);
+            },
+            "image/jpeg",
+            0.85
+          );
+        } catch {
+          URL.revokeObjectURL(url);
+          resolve(file);
+        }
+      };
+      img.onerror = () => {
+        URL.revokeObjectURL(url);
+        resolve(file);
+      };
+      img.src = url;
+    } catch {
+      resolve(file);
+    }
+  });
+}
+
 export default function FichaCliente({
   usuario,
   configEstado,
   imagenes,
 }: FichaClienteProps) {
+  const [listaImagenes, setListaImagenes] = useState<ImagenItem[]>(imagenes);
   const [fotoIndex, setFotoIndex] = useState(0);
   const [selectedImageIndex, setSelectedImageIndex] = useState<number | null>(null);
   const [copiado, setCopiado] = useState(false);
   const [completado, setCompletado] = useState(!!usuario.completado);
   const [guardandoCompletado, setGuardandoCompletado] = useState(false);
+  const [subiendoFotos, setSubiendoFotos] = useState(false);
+  const [lat, setLat] = useState<number | null>(usuario.latitud);
+  const [lon, setLon] = useState<number | null>(usuario.longitud);
+  const [mapsUrl, setMapsUrl] = useState<string>(usuario.maps || "");
+  const [mapsInput, setMapsInput] = useState<string>(usuario.maps || "");
+  const [guardandoUbicacion, setGuardandoUbicacion] = useState(false);
+  const [obteniendoGps, setObteniendoGps] = useState(false);
+  const [avisoToast, setAvisoToast] = useState<{
+    tipo: "done" | "undone" | "error";
+    texto: string;
+  } | null>(null);
+  const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const camaraInputRef = useRef<HTMLInputElement | null>(null);
+  const galeriaInputRef = useRef<HTMLInputElement | null>(null);
 
-  const lat = usuario.latitud;
-  const lon = usuario.longitud;
+  const mostrarToast = (tipo: "done" | "undone" | "error", texto: string) => {
+    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    setAvisoToast({ tipo, texto });
+    toastTimerRef.current = setTimeout(() => {
+      setAvisoToast(null);
+    }, 2800);
+  };
+
   const tieneCoords = lat !== null && lon !== null;
 
-  // URL para ver punto en Google Maps (con coordenadas o búsqueda por dirección en Zárate)
+  // URL para ver punto en Google Maps (coordenadas, enlace cargado o búsqueda por dirección en Zárate)
   const urlPuntoGmaps = tieneCoords
     ? `https://www.google.com/maps?q=${lat},${lon}`
-    : usuario.domicilio
-    ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${usuario.domicilio}, Zarate, Buenos Aires`)}`
-    : "";
+    : mapsUrl && mapsUrl.startsWith("http")
+      ? mapsUrl
+      : usuario.domicilio
+        ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${usuario.domicilio}, Zarate, Buenos Aires`)}`
+        : "";
 
   const handlePrevFoto = () => {
-    if (imagenes.length <= 1) return;
-    setFotoIndex((prev) => (prev > 0 ? prev - 1 : imagenes.length - 1));
+    if (listaImagenes.length <= 1) return;
+    setFotoIndex((prev) => (prev > 0 ? prev - 1 : listaImagenes.length - 1));
   };
 
   const handleNextFoto = () => {
-    if (imagenes.length <= 1) return;
-    setFotoIndex((prev) => (prev < imagenes.length - 1 ? prev + 1 : 0));
+    if (listaImagenes.length <= 1) return;
+    setFotoIndex((prev) => (prev < listaImagenes.length - 1 ? prev + 1 : 0));
+  };
+
+  const handleSubirFotos = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = e.target.files;
+    if (!files || files.length === 0) return;
+
+    setSubiendoFotos(true);
+    let subidas = 0;
+    let ultimoError = "";
+    const nuevasImagenes: ImagenItem[] = [];
+
+    try {
+      for (const rawFile of Array.from(files)) {
+        const archivo = await comprimirImagenAJpeg(rawFile);
+        const formData = new FormData();
+        formData.append("usuarioId", String(usuario.id));
+        formData.append("archivo", archivo);
+
+        const res = await fetch("/api/img", {
+          method: "POST",
+          body: formData,
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          ultimoError = data?.error || "Error al subir la foto.";
+          continue;
+        }
+        nuevasImagenes.push({
+          id: data.id,
+          url: data.url,
+          usuarioId: data.usuarioId,
+          createdAt: data.createdAt || new Date().toISOString(),
+        });
+        subidas++;
+      }
+
+      if (nuevasImagenes.length > 0) {
+        setListaImagenes((prev) => {
+          const updated = [...prev, ...nuevasImagenes];
+          setFotoIndex(updated.length - 1);
+          return updated;
+        });
+        if (typeof navigator !== "undefined" && "vibrate" in navigator) {
+          try {
+            navigator.vibrate([25, 30, 35]);
+          } catch {}
+        }
+        mostrarToast(
+          "done",
+          subidas === 1 ? "¡Foto guardada correctamente!" : `¡${subidas} fotos guardadas!`
+        );
+      } else if (ultimoError) {
+        mostrarToast("error", ultimoError);
+      }
+    } catch (err) {
+      console.error("Error al subir foto:", err);
+      mostrarToast("error", "No se pudo subir la foto. Revisá tu conexión.");
+    } finally {
+      setSubiendoFotos(false);
+      e.target.value = "";
+    }
+  };
+
+  const handleGuardarUbicacionActual = () => {
+    if (typeof navigator === "undefined" || !navigator.geolocation) {
+      mostrarToast("error", "Tu celular no permite obtener la ubicación GPS.");
+      return;
+    }
+
+    setObteniendoGps(true);
+    navigator.geolocation.getCurrentPosition(
+      async (pos) => {
+        try {
+          const nuevaLat = Number(pos.coords.latitude.toFixed(6));
+          const nuevaLon = Number(pos.coords.longitude.toFixed(6));
+          const res = await fetch("/api/usuarios/ubicacion", {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              usuarioId: usuario.id,
+              latitud: nuevaLat,
+              longitud: nuevaLon,
+            }),
+          });
+          const data = await res.json();
+          if (!res.ok) {
+            mostrarToast("error", data?.error || "No se pudo guardar la ubicación.");
+            return;
+          }
+          setLat(data.usuario.latitud);
+          setLon(data.usuario.longitud);
+          setMapsUrl(data.usuario.maps || "");
+          setMapsInput(data.usuario.maps || "");
+          if ("vibrate" in navigator) {
+            try {
+              navigator.vibrate([25, 30, 35]);
+            } catch {}
+          }
+          mostrarToast("done", "¡Ubicación de Maps guardada!");
+        } catch (err) {
+          console.error("Error al guardar GPS:", err);
+          mostrarToast("error", "Error de conexión al guardar la ubicación.");
+        } finally {
+          setObteniendoGps(false);
+        }
+      },
+      (err) => {
+        setObteniendoGps(false);
+        if (err.code === err.PERMISSION_DENIED) {
+          mostrarToast("error", "Activá el permiso de ubicación en el navegador.");
+        } else {
+          mostrarToast("error", "No se pudo obtener el GPS. Probá pegando el enlace.");
+        }
+      },
+      { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 }
+    );
+  };
+
+  const handleGuardarMapsManual = async () => {
+    const valor = mapsInput.trim();
+    if (!valor) {
+      mostrarToast("error", "Pegá un enlace de Google Maps o coordenadas.");
+      return;
+    }
+    setGuardandoUbicacion(true);
+    try {
+      const res = await fetch("/api/usuarios/ubicacion", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          usuarioId: usuario.id,
+          maps: valor,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        mostrarToast("error", data?.error || "No se pudo guardar la ubicación.");
+        return;
+      }
+      if (data.usuario.latitud !== null && data.usuario.longitud !== null) {
+        setLat(data.usuario.latitud);
+        setLon(data.usuario.longitud);
+      }
+      setMapsUrl(data.usuario.maps || valor);
+      setMapsInput(data.usuario.maps || valor);
+      if (typeof navigator !== "undefined" && "vibrate" in navigator) {
+        try {
+          navigator.vibrate([25, 30, 35]);
+        } catch {}
+      }
+      mostrarToast("done", "¡Dirección de Maps guardada!");
+    } catch (err) {
+      console.error("Error al guardar ubicación manual:", err);
+      mostrarToast("error", "Error de conexión al guardar.");
+    } finally {
+      setGuardandoUbicacion(false);
+    }
   };
 
   const handleCopiarEnlace = async () => {
@@ -94,6 +335,17 @@ export default function FichaCliente({
     const nuevoEstado = !completado;
     setCompletado(nuevoEstado);
     setGuardandoCompletado(true);
+    mostrarToast(
+      nuevoEstado ? "done" : "undone",
+      nuevoEstado ? "¡Marcado como realizado!" : "Volvió a quedar pendiente"
+    );
+    if (typeof navigator !== "undefined" && "vibrate" in navigator) {
+      try {
+        navigator.vibrate(nuevoEstado ? [25, 30, 35] : 20);
+      } catch {
+        // ignorar
+      }
+    }
 
     try {
       if (usuario.idListadoItem) {
@@ -515,7 +767,7 @@ export default function FichaCliente({
                     <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
                     <circle cx="12" cy="10" r="3" />
                   </svg>
-                  <span>Ver punto en Maps</span>
+                  <span>Ver en Maps</span>
                 </a>
               ) : (
                 <div
@@ -533,10 +785,105 @@ export default function FichaCliente({
                   Este suministro no cuenta con dirección ni coordenadas GPS cargadas.
                 </div>
               )}
+
+              {/* CARGAR O ACTUALIZAR UBICACIÓN DE MAPS */}
+              <div
+                style={{
+                  marginTop: "6px",
+                  padding: "16px",
+                  borderRadius: "14px",
+                  background: "#f8fafc",
+                  border: "1.5px solid #cbd5e1",
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: "10px",
+                }}
+              >
+                <div style={{ fontSize: "14px", fontWeight: 800, color: "#0f172a" }}>
+                  📍 Cargar ubicación en Google Maps
+                </div>
+                <button
+                  type="button"
+                  disabled={obteniendoGps || guardandoUbicacion}
+                  onClick={handleGuardarUbicacionActual}
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    gap: "8px",
+                    minHeight: "50px",
+                    padding: "12px 16px",
+                    borderRadius: "12px",
+                    border: "none",
+                    background: "#107c41",
+                    color: "#ffffff",
+                    fontWeight: 800,
+                    fontSize: "15px",
+                    cursor: obteniendoGps ? "wait" : "pointer",
+                    boxShadow: "0 3px 10px rgba(16, 124, 65, 0.25)",
+                  }}
+                >
+                  <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+                    <circle cx="12" cy="12" r="3" />
+                    <path d="M12 2v4M12 18v4M2 12h4M18 12h4" />
+                  </svg>
+                  <span>
+                    {obteniendoGps ? "Obteniendo GPS..." : "Guardar mi ubicación actual"}
+                  </span>
+                </button>
+
+                <div style={{ fontSize: "12.5px", color: "#64748b", fontWeight: 700, textAlign: "center" }}>
+                  o pegá el enlace de Google Maps:
+                </div>
+
+                <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
+                  <input
+                    type="text"
+                    value={mapsInput}
+                    onChange={(e) => setMapsInput(e.target.value)}
+                    placeholder="Pegar link de Maps o coordenadas..."
+                    style={{
+                      flex: "1 1 180px",
+                      minHeight: "46px",
+                      padding: "10px 12px",
+                      borderRadius: "10px",
+                      border: "1.5px solid #cbd5e1",
+                      fontSize: "16px",
+                      background: "#ffffff",
+                      color: "#0f172a",
+                      outline: "none",
+                    }}
+                  />
+                  <button
+                    type="button"
+                    disabled={guardandoUbicacion || obteniendoGps}
+                    onClick={handleGuardarMapsManual}
+                    style={{
+                      minHeight: "46px",
+                      padding: "10px 16px",
+                      borderRadius: "10px",
+                      border: "none",
+                      background: "#1e293b",
+                      color: "#ffffff",
+                      fontWeight: 800,
+                      fontSize: "14.5px",
+                      cursor: guardandoUbicacion ? "wait" : "pointer",
+                    }}
+                  >
+                    {guardandoUbicacion ? "Guardando..." : "Guardar"}
+                  </button>
+                </div>
+
+                {tieneCoords && (
+                  <div style={{ fontSize: "12px", color: "#15803d", fontWeight: 700 }}>
+                    ✓ Coordenadas guardadas: {lat}, {lon}
+                  </div>
+                )}
+              </div>
             </div>
           </div>
 
-          {/* COLUMNA 2: Galería de Fotos con Botones Laterales en la Plantilla */}
+          {/* COLUMNA 2: Galería de Fotos con Carga desde Cámara o Celular */}
           <div
             className="ficha-card-block"
             style={{
@@ -547,7 +894,7 @@ export default function FichaCliente({
               boxShadow: "0 10px 35px rgba(0, 0, 0, 0.22)",
             }}
           >
-            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "16px" }}>
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "14px" }}>
               <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#107c41" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
@@ -559,23 +906,106 @@ export default function FichaCliente({
               </div>
               <span
                 style={{
-                  background: imagenes.length > 0 ? "#dcfce7" : "#f1f5f9",
-                  color: imagenes.length > 0 ? "#166534" : "#64748b",
-                  border: imagenes.length > 0 ? "1px solid #bbf7d0" : "1px solid #e2e8f0",
+                  background: listaImagenes.length > 0 ? "#dcfce7" : "#f1f5f9",
+                  color: listaImagenes.length > 0 ? "#166534" : "#64748b",
+                  border: listaImagenes.length > 0 ? "1px solid #bbf7d0" : "1px solid #e2e8f0",
                   padding: "4px 12px",
                   borderRadius: "20px",
                   fontSize: "13px",
                   fontWeight: "800",
                 }}
               >
-                {imagenes.length} {imagenes.length === 1 ? "foto" : "fotos"}
+                {listaImagenes.length} {listaImagenes.length === 1 ? "foto" : "fotos"}
               </span>
             </div>
 
-            {imagenes.length === 0 ? (
+            {/* Botones grandes para sacar foto con cámara o subir del celular */}
+            <div
+              style={{
+                display: "grid",
+                gridTemplateColumns: "1fr 1fr",
+                gap: "10px",
+                marginBottom: "16px",
+              }}
+            >
+              <input
+                ref={camaraInputRef}
+                type="file"
+                accept="image/*"
+                capture="environment"
+                onChange={handleSubirFotos}
+                style={{ display: "none" }}
+              />
+              <input
+                ref={galeriaInputRef}
+                type="file"
+                accept="image/*"
+                multiple
+                onChange={handleSubirFotos}
+                style={{ display: "none" }}
+              />
+
+              <button
+                type="button"
+                disabled={subiendoFotos}
+                onClick={() => camaraInputRef.current?.click()}
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  gap: "8px",
+                  minHeight: "52px",
+                  padding: "12px 10px",
+                  borderRadius: "12px",
+                  border: "none",
+                  background: "#107c41",
+                  color: "#ffffff",
+                  fontWeight: 800,
+                  fontSize: "14.5px",
+                  cursor: subiendoFotos ? "wait" : "pointer",
+                  boxShadow: "0 3px 10px rgba(16, 124, 65, 0.25)",
+                }}
+              >
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+                  <circle cx="12" cy="13" r="4" />
+                </svg>
+                <span>{subiendoFotos ? "Subiendo..." : "Sacar foto"}</span>
+              </button>
+
+              <button
+                type="button"
+                disabled={subiendoFotos}
+                onClick={() => galeriaInputRef.current?.click()}
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  gap: "8px",
+                  minHeight: "52px",
+                  padding: "12px 10px",
+                  borderRadius: "12px",
+                  border: "2px solid #cbd5e1",
+                  background: "#f8fafc",
+                  color: "#0f172a",
+                  fontWeight: 800,
+                  fontSize: "14.5px",
+                  cursor: subiendoFotos ? "wait" : "pointer",
+                }}
+              >
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round">
+                  <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
+                  <circle cx="8.5" cy="8.5" r="1.5" />
+                  <polyline points="21 15 16 10 5 21" />
+                </svg>
+                <span>{subiendoFotos ? "Subiendo..." : "Subir del celular"}</span>
+              </button>
+            </div>
+
+            {listaImagenes.length === 0 ? (
               <div
                 style={{
-                  padding: "48px 20px",
+                  padding: "40px 20px",
                   textAlign: "center",
                   background: "#f8fafc",
                   borderRadius: "14px",
@@ -587,7 +1017,7 @@ export default function FichaCliente({
                   Sin fotos registradas
                 </div>
                 <div style={{ fontSize: "13px", color: "#64748b" }}>
-                  Este suministro todavía no tiene fotografías adjuntas en el sistema.
+                  Tocá &quot;Sacar foto&quot; o &quot;Subir del celular&quot; para cargar la primera foto.
                 </div>
               </div>
             ) : (
@@ -609,11 +1039,12 @@ export default function FichaCliente({
                   }}
                 >
                   {/* Foto actual */}
-                  {imagenes[fotoIndex] && (
+                  {listaImagenes[fotoIndex] && (
                     <Image
-                      src={imagenes[fotoIndex].url}
+                      src={listaImagenes[fotoIndex].url}
                       alt={`Foto inspección ${fotoIndex + 1}`}
                       fill
+                      unoptimized
                       sizes="(max-width: 768px) 100vw, 600px"
                       style={{ objectFit: "contain", cursor: "pointer" }}
                       onClick={() => setSelectedImageIndex(fotoIndex)}
@@ -622,7 +1053,7 @@ export default function FichaCliente({
                   )}
 
                   {/* Botón Lateral Izquierdo (<) */}
-                  {imagenes.length > 1 && (
+                  {listaImagenes.length > 1 && (
                     <button
                       type="button"
                       onClick={handlePrevFoto}
@@ -656,7 +1087,7 @@ export default function FichaCliente({
                   )}
 
                   {/* Botón Lateral Derecho (>) */}
-                  {imagenes.length > 1 && (
+                  {listaImagenes.length > 1 && (
                     <button
                       type="button"
                       onClick={handleNextFoto}
@@ -706,11 +1137,11 @@ export default function FichaCliente({
                       zIndex: 10,
                     }}
                   >
-                    Foto {fotoIndex + 1} de {imagenes.length}
+                    Foto {fotoIndex + 1} de {listaImagenes.length}
                   </div>
 
                   {/* Fecha de la foto */}
-                  {imagenes[fotoIndex]?.createdAt && (
+                  {listaImagenes[fotoIndex]?.createdAt && (
                     <div
                       style={{
                         position: "absolute",
@@ -726,7 +1157,7 @@ export default function FichaCliente({
                         zIndex: 10,
                       }}
                     >
-                      {formatFechaImagen(imagenes[fotoIndex])}
+                      {formatFechaImagen(listaImagenes[fotoIndex])}
                     </div>
                   )}
 
@@ -764,7 +1195,7 @@ export default function FichaCliente({
                 </div>
 
                 {/* Tira inferior de miniaturas */}
-                {imagenes.length > 1 && (
+                {listaImagenes.length > 1 && (
                   <div
                     style={{
                       display: "flex",
@@ -774,7 +1205,7 @@ export default function FichaCliente({
                       paddingBottom: "4px",
                     }}
                   >
-                    {imagenes.map((img, idx) => (
+                    {listaImagenes.map((img, idx) => (
                       <button
                         key={img.id || idx}
                         type="button"
@@ -798,6 +1229,7 @@ export default function FichaCliente({
                           src={img.url}
                           alt={`Miniatura ${idx + 1}`}
                           fill
+                          unoptimized
                           sizes="64px"
                           style={{ objectFit: "cover" }}
                         />
@@ -813,7 +1245,7 @@ export default function FichaCliente({
       </div>
 
       {/* MODAL LIGHTBOX PANTALLA COMPLETA CON BOTONES LATERALES */}
-      {selectedImageIndex !== null && imagenes[selectedImageIndex] && (
+      {selectedImageIndex !== null && listaImagenes[selectedImageIndex] && (
         <div
           onClick={() => setSelectedImageIndex(null)}
           style={{
@@ -859,13 +1291,13 @@ export default function FichaCliente({
           </button>
 
           {/* Flecha Lateral Izquierda Fullscreen */}
-          {imagenes.length > 1 && (
+          {listaImagenes.length > 1 && (
             <button
               type="button"
               onClick={(e) => {
                 e.stopPropagation();
                 setSelectedImageIndex((prev) =>
-                  prev !== null ? (prev > 0 ? prev - 1 : imagenes.length - 1) : 0
+                  prev !== null ? (prev > 0 ? prev - 1 : listaImagenes.length - 1) : 0
                 );
               }}
               aria-label="Foto anterior"
@@ -896,13 +1328,13 @@ export default function FichaCliente({
           )}
 
           {/* Flecha Lateral Derecha Fullscreen */}
-          {imagenes.length > 1 && (
+          {listaImagenes.length > 1 && (
             <button
               type="button"
               onClick={(e) => {
                 e.stopPropagation();
                 setSelectedImageIndex((prev) =>
-                  prev !== null ? (prev < imagenes.length - 1 ? prev + 1 : 0) : 0
+                  prev !== null ? (prev < listaImagenes.length - 1 ? prev + 1 : 0) : 0
                 );
               }}
               aria-label="Foto siguiente"
@@ -938,9 +1370,10 @@ export default function FichaCliente({
             style={{ position: "relative", width: "100%", maxWidth: "1000px", height: "75vh", maxHeight: "750px" }}
           >
             <Image
-              src={imagenes[selectedImageIndex].url}
+              src={listaImagenes[selectedImageIndex].url}
               alt="Foto inspección en pantalla completa"
               fill
+              unoptimized
               sizes="100vw"
               style={{ objectFit: "contain" }}
               priority
@@ -953,15 +1386,15 @@ export default function FichaCliente({
             style={{ marginTop: "16px", textAlign: "center", color: "#e2e8f0", fontSize: "14px", display: "flex", gap: "14px", alignItems: "center" }}
           >
             <span style={{ background: "rgba(255,255,255,0.2)", padding: "5px 14px", borderRadius: "20px", fontWeight: 800 }}>
-              Foto {selectedImageIndex + 1} de {imagenes.length}
+              Foto {selectedImageIndex + 1} de {listaImagenes.length}
             </span>
-            {imagenes[selectedImageIndex].createdAt && (
+            {listaImagenes[selectedImageIndex].createdAt && (
               <span style={{ background: "rgba(255,255,255,0.15)", padding: "5px 14px", borderRadius: "20px", fontWeight: 600 }}>
-                Fecha: {formatFechaImagen(imagenes[selectedImageIndex])}
+                Fecha: {formatFechaImagen(listaImagenes[selectedImageIndex])}
               </span>
             )}
             <a
-              href={imagenes[selectedImageIndex].url}
+              href={listaImagenes[selectedImageIndex].url}
               target="_blank"
               rel="noopener noreferrer"
               style={{ color: "#38bdf8", textDecoration: "underline", fontWeight: 700, fontSize: "13px" }}
@@ -972,8 +1405,78 @@ export default function FichaCliente({
         </div>
       )}
 
+      {/* Aviso flotante claro al marcar como realizado, subir fotos o guardar ubicación */}
+      {avisoToast && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="ficha-toast-aviso"
+          style={{
+            position: "fixed",
+            left: "50%",
+            bottom: "22px",
+            transform: "translateX(-50%)",
+            zIndex: 9999,
+            display: "flex",
+            alignItems: "center",
+            gap: "12px",
+            width: "calc(100% - 28px)",
+            maxWidth: "400px",
+            padding: "14px 18px",
+            borderRadius: "16px",
+            color: "#ffffff",
+            background:
+              avisoToast.tipo === "done"
+                ? "linear-gradient(135deg, #15803d, #16a34a)"
+                : avisoToast.tipo === "error"
+                  ? "linear-gradient(135deg, #b91c1c, #dc2626)"
+                  : "linear-gradient(135deg, #334155, #1e293b)",
+            border:
+              avisoToast.tipo === "done"
+                ? "2px solid #86efac"
+                : avisoToast.tipo === "error"
+                  ? "2px solid #fca5a5"
+                  : "2px solid #94a3b8",
+            boxShadow: "0 12px 32px rgba(15, 23, 42, 0.32)",
+            fontWeight: 800,
+            fontSize: "15.5px",
+            pointerEvents: "none",
+          }}
+        >
+          <span
+            style={{
+              width: "36px",
+              height: "36px",
+              borderRadius: "50%",
+              background: "rgba(255,255,255,0.22)",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              flexShrink: 0,
+              fontSize: "18px",
+            }}
+          >
+            {avisoToast.tipo === "done" ? "✓" : avisoToast.tipo === "error" ? "✕" : "↺"}
+          </span>
+          <span>{avisoToast.texto}</span>
+        </div>
+      )}
+
       {/* Estilos responsive optimizados para celular */}
       <style>{`
+        @keyframes fichaToastIn {
+          from {
+            opacity: 0;
+            transform: translate(-50%, 20px) scale(0.95);
+          }
+          to {
+            opacity: 1;
+            transform: translate(-50%, 0) scale(1);
+          }
+        }
+        .ficha-toast-aviso {
+          animation: fichaToastIn 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+        }
         @media (max-width: 768px) {
           .ficha-grid-layout {
             grid-template-columns: 1fr !important;

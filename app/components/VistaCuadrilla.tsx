@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useMemo, useCallback } from "react";
+import React, { useState, useEffect, useMemo, useCallback, useRef } from "react";
 import Link from "next/link";
 import "../css/cuadrillaListado.css";
 
@@ -112,6 +112,32 @@ export default function VistaCuadrilla({
 
   // Clave: idUsuario -> estado completado
   const [completadosMap, setCompletadosMap] = useState<Record<number, boolean>>({});
+  // Animación visual al marcar como realizado
+  const [animatingIds, setAnimatingIds] = useState<Record<number, "done" | "undone">>({});
+  const [toastAviso, setToastAviso] = useState<{
+    id: number;
+    tipo: "done" | "undone" | "error";
+    titulo: string;
+    subtitulo?: string;
+  } | null>(null);
+  const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const mostrarAviso = useCallback(
+    (tipo: "done" | "undone" | "error", titulo: string, subtitulo?: string) => {
+      if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+      setToastAviso({ id: Date.now(), tipo, titulo, subtitulo });
+      toastTimerRef.current = setTimeout(() => {
+        setToastAviso(null);
+      }, 2600);
+    },
+    []
+  );
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    };
+  }, []);
 
   const ITEMS_PER_PAGE = 40;
 
@@ -169,10 +195,37 @@ export default function VistaCuadrilla({
     idUsuario: number,
     estadoActual: boolean,
     itemId?: number,
-    idListado?: number
+    idListado?: number,
+    etiquetaUsuario?: string
   ) => {
     const nuevoEstado = !estadoActual;
     setCompletadosMap((prev) => ({ ...prev, [idUsuario]: nuevoEstado }));
+
+    // Vibración suave en celular (si el dispositivo la soporta)
+    if (typeof navigator !== "undefined" && "vibrate" in navigator) {
+      try {
+        navigator.vibrate(nuevoEstado ? [25, 30, 35] : 20);
+      } catch {
+        // ignorar
+      }
+    }
+
+    // Activar animación en la tarjeta (dura 750ms para que se vea claro incluso en filtro "Faltan")
+    setAnimatingIds((prev) => ({ ...prev, [idUsuario]: nuevoEstado ? "done" : "undone" }));
+    setTimeout(() => {
+      setAnimatingIds((prev) => {
+        const next = { ...prev };
+        delete next[idUsuario];
+        return next;
+      });
+    }, 750);
+
+    // Mostrar cartel claro de confirmación abajo
+    if (nuevoEstado) {
+      mostrarAviso("done", "¡Marcado como realizado!", etiquetaUsuario);
+    } else {
+      mostrarAviso("undone", "Volvió a quedar pendiente", etiquetaUsuario);
+    }
 
     if (idListado) {
       setListados((prev) =>
@@ -221,6 +274,7 @@ export default function VistaCuadrilla({
     } catch (err) {
       console.error("Error al actualizar estado completado:", err);
       setCompletadosMap((prev) => ({ ...prev, [idUsuario]: estadoActual }));
+      mostrarAviso("error", "No se pudo guardar", "Revisá tu conexión e intentá de nuevo.");
       fetchListados();
     }
   };
@@ -261,15 +315,18 @@ export default function VistaCuadrilla({
     }
   };
 
-  // Filtrado por texto y por estado
+  // Filtrado por texto y por estado (mantiene visible un instante la tarjeta recién marcada para ver la animación)
   const usuariosFiltrados = useMemo(() => {
     const term = searchTerm.trim().toLowerCase();
     return displayUsuarios.filter((u) => {
       const isCompletado =
         completadosMap[u.id] !== undefined ? completadosMap[u.id] : !!u.completado;
+      const isAnimating = !!animatingIds[u.id];
 
-      if (filtroEstado === "completados" && !isCompletado) return false;
-      if (filtroEstado === "pendientes" && isCompletado) return false;
+      if (!isAnimating) {
+        if (filtroEstado === "completados" && !isCompletado) return false;
+        if (filtroEstado === "pendientes" && isCompletado) return false;
+      }
 
       if (!term) return true;
       const nro = (u.nroUsuario || "").toLowerCase();
@@ -285,7 +342,7 @@ export default function VistaCuadrilla({
         med.includes(term)
       );
     });
-  }, [displayUsuarios, searchTerm, filtroEstado, completadosMap]);
+  }, [displayUsuarios, searchTerm, filtroEstado, completadosMap, animatingIds]);
 
   useEffect(() => {
     setPaginaActual(1);
@@ -469,7 +526,7 @@ export default function VistaCuadrilla({
                         ? "Guardando..."
                         : activeListado.completado
                           ? "Reabrir lista"
-                          : "Terminar toda la lista"}
+                          : "Dar por terminado"}
                     </span>
                   </button>
                 </div>
@@ -579,7 +636,6 @@ export default function VistaCuadrilla({
                       ? completadosMap[u.id]
                       : !!u.completado;
                   const fichaUrl = `/ficha/${encodeURIComponent(u.nroUsuario || String(u.id))}`;
-                  const badgeStyle = getTituloBadgeStyle((u as any).tituloIndividual);
                   const navUrl =
                     u.latitud && u.longitud
                       ? `https://www.google.com/maps?q=${u.latitud},${u.longitud}`
@@ -590,11 +646,17 @@ export default function VistaCuadrilla({
                           : null;
 
                   const ordenNumero = (u as any)._orden || (paginaActual - 1) * ITEMS_PER_PAGE + idx + 1;
+                  const animState = animatingIds[u.id];
+                  const isLeaving =
+                    (animState === "done" && filtroEstado === "pendientes") ||
+                    (animState === "undone" && filtroEstado === "completados");
 
                   return (
                     <article
                       key={u.id}
-                      className={`cuadrilla-list-item ${isCompletado ? "is-completado" : ""}`}
+                      className={`cuadrilla-list-item ${isCompletado ? "is-completado" : ""} ${
+                        animState === "done" ? "just-completed" : ""
+                      } ${isLeaving ? "is-leaving" : ""}`}
                     >
                       <div className="cuadrilla-item-info">
                         {/* Fila 1: Número de orden + N° de usuario + Estado (Pendiente / Realizado) */}
@@ -602,7 +664,7 @@ export default function VistaCuadrilla({
                           <div className="cuadrilla-card-id-group">
                             <span className="cuadrilla-order-num">#{ordenNumero}</span>
                             <span className="cuadrilla-item-nro">
-                              Usuario {u.nroUsuario || u.id}
+                              N° {u.nroUsuario || u.id}
                             </span>
                           </div>
                           <span className={`cuadrilla-done-pill ${isCompletado ? "is-done" : ""}`}>
@@ -610,32 +672,7 @@ export default function VistaCuadrilla({
                           </span>
                         </div>
 
-                        {/* Avisos importantes (Tarea asignada o Para Corte) */}
-                        {((u as any).tituloIndividual || u.paraCorte) && (
-                          <div className="cuadrilla-alerts-row">
-                            {(u as any).tituloIndividual && badgeStyle && (
-                              <span
-                                className="cuadrilla-badge-titulo-individual"
-                                style={{
-                                  background: badgeStyle.bg,
-                                  color: badgeStyle.color,
-                                  border: `1.5px solid ${badgeStyle.border}`,
-                                }}
-                              >
-                                <span>{badgeStyle.icon}</span>
-                                <span>{(u as any).tituloIndividual}</span>
-                              </span>
-                            )}
-                            {u.paraCorte && (
-                              <span className="cuadrilla-badge-corte">
-                                ✂️ PARA CORTE
-                                {u.fechaCorte ? ` (${formatearFechaCorte(u.fechaCorte)})` : ""}
-                              </span>
-                            )}
-                          </div>
-                        )}
-
-                        {/* Dirección destacada (lo más importante en la calle) */}
+                        {/* Dirección destacada */}
                         <div className="cuadrilla-address-block">
                           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round">
                             <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
@@ -648,52 +685,6 @@ export default function VistaCuadrilla({
                             </div>
                           </div>
                         </div>
-
-                        {/* Titular */}
-                        <div className="cuadrilla-titular-block">
-                          <span className="cuadrilla-field-label">Titular:</span>
-                          <h2 className="cuadrilla-item-nombre">
-                            {u.nombre || "Sin nombre"}
-                          </h2>
-                        </div>
-
-                        {/* Datos secundarios ordenados en grilla limpia */}
-                        {(u.medidor || u.ruta || u.estado?.nombre || u.tarifa?.nombre) && (
-                          <div className="cuadrilla-details-grid">
-                            {u.medidor && (
-                              <div className="cuadrilla-detail-cell">
-                                <span className="cuadrilla-detail-label">Medidor</span>
-                                <span className="cuadrilla-detail-value mono">{u.medidor}</span>
-                              </div>
-                            )}
-                            {u.ruta && (
-                              <div className="cuadrilla-detail-cell">
-                                <span className="cuadrilla-detail-label">Ruta</span>
-                                <span className="cuadrilla-detail-value">{u.ruta}</span>
-                              </div>
-                            )}
-                            {u.estado?.nombre && (
-                              <div className="cuadrilla-detail-cell">
-                                <span className="cuadrilla-detail-label">Estado</span>
-                                <span className="cuadrilla-detail-value">{u.estado.nombre}</span>
-                              </div>
-                            )}
-                            {u.tarifa?.nombre && (
-                              <div className="cuadrilla-detail-cell">
-                                <span className="cuadrilla-detail-label">Tarifa</span>
-                                <span className="cuadrilla-detail-value">{u.tarifa.nombre}</span>
-                              </div>
-                            )}
-                          </div>
-                        )}
-
-                        {/* Observaciones */}
-                        {u.observaciones && u.observaciones.trim() && (
-                          <div className="cuadrilla-item-obs-box">
-                            <span className="cuadrilla-obs-title">Nota:</span>
-                            <span className="cuadrilla-obs-text">{u.observaciones}</span>
-                          </div>
-                        )}
                       </div>
 
                       {/* Botones grandes y claros */}
@@ -709,7 +700,7 @@ export default function VistaCuadrilla({
                               <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
                               <circle cx="12" cy="10" r="3" />
                             </svg>
-                            <span>Cómo llegar</span>
+                            <span>Ver en Maps</span>
                           </a>
                         )}
 
@@ -728,10 +719,13 @@ export default function VistaCuadrilla({
                               u.id,
                               isCompletado,
                               (u as any)._itemId,
-                              (u as any)._idListado
+                              (u as any)._idListado,
+                              u.domicilio || u.nombre || `Usuario ${u.nroUsuario || u.id}`
                             )
                           }
-                          className={`cuadrilla-btn-completar ${isCompletado ? "is-active" : ""}`}
+                          className={`cuadrilla-btn-completar ${isCompletado ? "is-active" : ""} ${
+                            animState === "done" ? "just-popped" : ""
+                          }`}
                         >
                           <svg
                             width="20"
@@ -787,6 +781,40 @@ export default function VistaCuadrilla({
           </>
         )}
       </div>
+
+      {/* Aviso flotante grande y claro al marcar como realizado */}
+      {toastAviso && (
+        <div
+          key={toastAviso.id}
+          role="status"
+          aria-live="polite"
+          className={`cuadrilla-toast is-${toastAviso.tipo}`}
+        >
+          <span className="cuadrilla-toast-icon" aria-hidden="true">
+            {toastAviso.tipo === "done" ? (
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M20 6 9 17l-5-5" />
+              </svg>
+            ) : toastAviso.tipo === "undone" ? (
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M3 7v6h6" />
+                <path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13" />
+              </svg>
+            ) : (
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round">
+                <line x1="18" y1="6" x2="6" y2="18" />
+                <line x1="6" y1="6" x2="18" y2="18" />
+              </svg>
+            )}
+          </span>
+          <div className="cuadrilla-toast-body">
+            <div className="cuadrilla-toast-title">{toastAviso.titulo}</div>
+            {toastAviso.subtitulo && (
+              <div className="cuadrilla-toast-sub">{toastAviso.subtitulo}</div>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

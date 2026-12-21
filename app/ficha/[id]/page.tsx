@@ -164,6 +164,7 @@ export default async function FichaUsuarioPage({ params }: PageProps) {
     ruta: usuario.ruta,
     latitud: usuario.latitud,
     longitud: usuario.longitud,
+    maps: usuario.maps,
     observaciones: usuario.observaciones,
     estado: usuario.estado ? { id: usuario.estado.id, nombre: usuario.estado.nombre } : null,
     estadoDepto: usuario.estadoDepto ? { id: usuario.estadoDepto.id, nombre: usuario.estadoDepto.nombre } : null,
