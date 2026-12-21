@@ -55,6 +55,7 @@ export const ModelName = {
   Rubro: 'Rubro',
   Cuadrilla: 'Cuadrilla',
   Estado: 'Estado',
+  HistorialEstado: 'HistorialEstado',
   Tarifa: 'Tarifa',
   UsuarioSistema: 'UsuarioSistema',
   Imagen: 'Imagen',
@@ -91,8 +92,6 @@ export const UsuarioScalarFieldEnum = {
   longitud: 'longitud',
   fechaVto: 'fechaVto',
   idEstado: 'idEstado',
-  idEstadoAnterior: 'idEstadoAnterior',
-  fechaCambioEstado: 'fechaCambioEstado',
   idTarifa: 'idTarifa',
   esDepartamento: 'esDepartamento',
   idEstadoDepto: 'idEstadoDepto',
@@ -129,6 +128,17 @@ export const EstadoScalarFieldEnum = {
 } as const
 
 export type EstadoScalarFieldEnum = (typeof EstadoScalarFieldEnum)[keyof typeof EstadoScalarFieldEnum]
+
+
+export const HistorialEstadoScalarFieldEnum = {
+  id: 'id',
+  usuarioId: 'usuarioId',
+  idEstadoAnterior: 'idEstadoAnterior',
+  idEstadoNuevo: 'idEstadoNuevo',
+  fecha: 'fecha'
+} as const
+
+export type HistorialEstadoScalarFieldEnum = (typeof HistorialEstadoScalarFieldEnum)[keyof typeof HistorialEstadoScalarFieldEnum]
 
 
 export const TarifaScalarFieldEnum = {

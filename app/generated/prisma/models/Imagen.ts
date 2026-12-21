@@ -384,10 +384,6 @@ export type ImagenUncheckedUpdateManyWithoutUsuarioNestedInput = {
   deleteMany?: Prisma.ImagenScalarWhereInput | Prisma.ImagenScalarWhereInput[]
 }
 
-export type DateTimeFieldUpdateOperationsInput = {
-  set?: Date | string
-}
-
 export type ImagenCreateWithoutUsuarioInput = {
   url: string
   createdAt?: Date | string

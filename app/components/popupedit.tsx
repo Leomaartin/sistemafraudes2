@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { toast } from "react-toastify";
+import HistorialEstadosModal, { HistorialEstadoItem } from "./HistorialEstadosModal";
 import "../css/popup.css";
 import "../css/crudUsers.css";
 import MapaSelector from "./mapaSelector";
@@ -53,10 +54,8 @@ export default function PopupEdit({
   // Estado para ¿Es departamento?
   const [esDepartamento, setEsDepartamento] = useState(false);
   const [idEstadoDepto, setIdEstadoDepto] = useState<number | null>(null);
-  const [estadoAnteriorInfo, setEstadoAnteriorInfo] = useState<{
-    nombre: string;
-    fecha?: string | null;
-  } | null>(null);
+  const [historialEstados, setHistorialEstados] = useState<HistorialEstadoItem[]>([]);
+  const [showHistorialModal, setShowHistorialModal] = useState(false);
 
   // Múltiples observaciones con fecha
   const [observacionesList, setObservacionesList] = useState<ObservacionItem[]>([]);
@@ -283,21 +282,7 @@ export default function PopupEdit({
         ? String(userData.estado.id)
         : "";
 
-      if (userData.estadoAnterior?.nombre) {
-        let fechaFmt: string | null = null;
-        if (userData.fechaCambioEstado) {
-          const d = new Date(userData.fechaCambioEstado);
-          if (!isNaN(d.getTime())) {
-            fechaFmt = `${String(d.getDate()).padStart(2, "0")}/${String(d.getMonth() + 1).padStart(2, "0")}/${d.getFullYear()}`;
-          }
-        }
-        setEstadoAnteriorInfo({
-          nombre: userData.estadoAnterior.nombre,
-          fecha: fechaFmt,
-        });
-      } else {
-        setEstadoAnteriorInfo(null);
-      }
+      setHistorialEstados(Array.isArray(userData.historialEstados) ? userData.historialEstados : []);
 
       // Parsear observaciones existentes
       const parsedObs = parsearObservaciones(userData.observaciones);
@@ -723,32 +708,40 @@ export default function PopupEdit({
                   </option>
                 ))}
               </select>
-              {estadoAnteriorInfo && (
-                <div
+              <button
+                type="button"
+                onClick={() => setShowHistorialModal(true)}
+                style={{
+                  marginTop: "6px",
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: "6px",
+                  fontSize: "12px",
+                  fontWeight: 700,
+                  color: "#0f172a",
+                  background: "#f1f5f9",
+                  border: "1px solid #cbd5e1",
+                  padding: "5px 11px",
+                  borderRadius: "8px",
+                  width: "fit-content",
+                  cursor: "pointer",
+                }}
+              >
+                <span>🕒 Ver historial de estados</span>
+                <span
                   style={{
-                    marginTop: "6px",
-                    display: "inline-flex",
-                    alignItems: "center",
-                    gap: "6px",
-                    fontSize: "12px",
-                    fontWeight: 700,
-                    color: "#475569",
-                    background: "#f1f5f9",
-                    border: "1px dashed #94a3b8",
-                    padding: "4px 10px",
-                    borderRadius: "8px",
-                    width: "fit-content",
+                    background: historialEstados.length > 0 ? "#107c41" : "#94a3b8",
+                    color: "#ffffff",
+                    borderRadius: "999px",
+                    padding: "0 7px",
+                    fontSize: "11px",
+                    fontWeight: 800,
                   }}
                 >
-                  <span>↺ Estado anterior:</span>
-                  <strong style={{ color: "#0f172a" }}>{estadoAnteriorInfo.nombre}</strong>
-                  {estadoAnteriorInfo.fecha && (
-                    <span style={{ color: "#64748b", fontWeight: 600 }}>
-                      ({estadoAnteriorInfo.fecha})
-                    </span>
-                  )}
-                </div>
-              )}
+                  {historialEstados.length}
+                </span>
+                <span style={{ fontSize: "10px", opacity: 0.75 }}>▾</span>
+              </button>
             </div>
 
             <div className="input-group">
@@ -1462,6 +1455,17 @@ export default function PopupEdit({
           </div>
         </div>
       )}
+      <HistorialEstadosModal
+        isOpen={showHistorialModal}
+        onClose={() => setShowHistorialModal(false)}
+        nroUsuario={formData.nroUsuario}
+        nombreUsuario={formData.nombre}
+        estadoActual={
+          estadosPrincipales.find((e) => String(e.id) === String(formData.idEstado))?.nombre ||
+          "Sin asignar"
+        }
+        historial={historialEstados}
+      />
     </div>
   );
 }

@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { formatFechaImagen } from "@/lib/imageUtils";
 import { parsearObservaciones } from "@/lib/observaciones";
+import HistorialEstadosModal, { HistorialEstadoItem } from "@/app/components/HistorialEstadosModal";
 
 interface ImagenItem {
   id: number;
@@ -26,8 +27,7 @@ interface FichaClienteProps {
     maps?: string | null;
     observaciones?: string | null;
     estado?: { id: number; nombre: string } | null;
-    estadoAnterior?: { id: number; nombre: string } | null;
-    fechaCambioEstadoFormatted?: string;
+    historialEstados?: HistorialEstadoItem[];
     estadoDepto?: { id: number; nombre: string } | null;
     tarifa?: { id: number; nombre: string } | null;
     esDepartamento?: boolean;
@@ -127,6 +127,7 @@ export default function FichaCliente({
   const [mapsInput, setMapsInput] = useState<string>(usuario.maps || "");
   const [guardandoUbicacion, setGuardandoUbicacion] = useState(false);
   const [obteniendoGps, setObteniendoGps] = useState(false);
+  const [showHistorialModal, setShowHistorialModal] = useState(false);
   const [avisoToast, setAvisoToast] = useState<{
     tipo: "done" | "undone" | "error";
     texto: string;
@@ -640,25 +641,41 @@ export default function FichaCliente({
                 <span style={{ fontWeight: "700", color: "#0f172a" }}>{usuario.ruta || "—"}</span>
               </div>
 
-              {usuario.estadoAnterior?.nombre && (
-                <div style={{ display: "flex", gap: "10px", alignItems: "center", flexWrap: "wrap" }}>
-                  <span style={{ color: "#64748b", minWidth: "100px", fontWeight: "600" }}>Estado anterior:</span>
+              <div style={{ display: "flex", gap: "10px", alignItems: "center", flexWrap: "wrap" }}>
+                <span style={{ color: "#64748b", minWidth: "100px", fontWeight: "600" }}>Historial:</span>
+                <button
+                  type="button"
+                  onClick={() => setShowHistorialModal(true)}
+                  style={{
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: "6px",
+                    fontWeight: "700",
+                    color: "#0f172a",
+                    background: "#ffffff",
+                    border: "1.5px solid #cbd5e1",
+                    padding: "5px 12px",
+                    borderRadius: "10px",
+                    fontSize: "13px",
+                    cursor: "pointer",
+                  }}
+                >
+                  <span>🕒 Ver cambios de estado</span>
                   <span
                     style={{
-                      fontWeight: "700",
-                      color: "#334155",
-                      background: "#f1f5f9",
-                      border: "1px dashed #94a3b8",
-                      padding: "2px 10px",
-                      borderRadius: "8px",
-                      fontSize: "13px",
+                      background: (usuario.historialEstados?.length || 0) > 0 ? "#107c41" : "#94a3b8",
+                      color: "#ffffff",
+                      borderRadius: "999px",
+                      padding: "0 7px",
+                      fontSize: "11.5px",
+                      fontWeight: 800,
                     }}
                   >
-                    ↺ {usuario.estadoAnterior.nombre}
-                    {usuario.fechaCambioEstadoFormatted ? ` (${usuario.fechaCambioEstadoFormatted})` : ""}
+                    {usuario.historialEstados?.length || 0}
                   </span>
-                </div>
-              )}
+                  <span style={{ fontSize: "10px", opacity: 0.75 }}>▾</span>
+                </button>
+              </div>
 
               {usuario.fechaVtoFormatted && (
                 <div style={{ display: "flex", gap: "10px" }}>
@@ -1483,6 +1500,15 @@ export default function FichaCliente({
           <span>{avisoToast.texto}</span>
         </div>
       )}
+
+      <HistorialEstadosModal
+        isOpen={showHistorialModal}
+        onClose={() => setShowHistorialModal(false)}
+        nroUsuario={usuario.nroUsuario}
+        nombreUsuario={usuario.nombre}
+        estadoActual={usuario.estado?.nombre || "Sin Estado"}
+        historial={usuario.historialEstados || []}
+      />
 
       {/* Estilos responsive optimizados para celular */}
       <style>{`

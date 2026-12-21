@@ -13,6 +13,7 @@ import { OPCIONES_DEPARTAMENTO, IDS_DEPARTAMENTO } from "@/lib/departamentoConfi
 import { TIPOS_COMERCIO, esTarifaComercial } from "@/lib/comercioConfig";
 import { parsearObservaciones } from "@/lib/observaciones";
 import VistaCuadrilla from "../components/VistaCuadrilla";
+import HistorialEstadosModal, { HistorialEstadoItem } from "../components/HistorialEstadosModal";
 
 export interface CatalogoItem {
   id: number;
@@ -38,9 +39,7 @@ export interface UsuarioItem {
   longitud?: number | null;
   fechaVto?: string | Date | null;
   idEstado: number | null;
-  idEstadoAnterior?: number | null;
-  estadoAnterior?: CatalogoItem | null;
-  fechaCambioEstado?: string | Date | null;
+  historialEstados?: HistorialEstadoItem[];
   idTarifa: number | null;
   esDepartamento?: boolean;
   idEstadoDepto?: number | null;
@@ -169,7 +168,16 @@ const COLUMNAS_EXPORTAR: ColumnaExportItem[] = [
 
   // Estado y Gestión
   { id: "estado", label: "Estado del Fraude", grupo: "Estado y Gestión", default: true, getValue: (u) => u.estado?.nombre || "" },
-  { id: "estadoAnterior", label: "Estado Anterior", grupo: "Estado y Gestión", default: true, getValue: (u) => u.estadoAnterior?.nombre || "" },
+  {
+    id: "historialEstados",
+    label: "Historial de Estados",
+    grupo: "Estado y Gestión",
+    default: true,
+    getValue: (u) =>
+      (u.historialEstados || [])
+        .map((h) => `${formatearFechaCorte(h.fecha)}: ${h.estadoAnterior?.nombre || "Sin estado"} → ${h.estadoNuevo?.nombre || "Sin estado"}`)
+        .join(" | "),
+  },
   {
     id: "departamento",
     label: "Departamento / Acceso",
@@ -251,6 +259,7 @@ export default function Home() {
   const [imagenes, setImagenes] = useState<ImagenItem[]>([]);
   const [showPopupEdit, setShowPopupEdit] = useState(false);
   const [usuarioAEliminar, setUsuarioAEliminar] = useState<UsuarioItem | null>(null);
+  const [usuarioHistorialModal, setUsuarioHistorialModal] = useState<UsuarioItem | null>(null);
   const [eliminando, setEliminando] = useState(false);
   const [currentUser, setCurrentUser] = useState<{
     email?: string;
@@ -2797,37 +2806,52 @@ export default function Home() {
                           return null;
                         }
                         const badgeInfo = getEstadoBadgeInfo(user.estado);
+                        const cantHistorial = user.historialEstados?.length || 0;
                         return (
                           <>
                             <span className={`badge-user-estado ${badgeInfo.badgeClass}`}>
                               <span className={`estado-bullet ${badgeInfo.bulletClass}`}></span>
                               {badgeInfo.nombre}
                             </span>
-                            {user.estadoAnterior?.nombre && (
-                              <span
-                                title={
-                                  user.fechaCambioEstado
-                                    ? `Estado anterior: ${user.estadoAnterior.nombre} (cambiado el ${formatearFechaCorte(user.fechaCambioEstado)})`
-                                    : `Estado anterior: ${user.estadoAnterior.nombre}`
-                                }
-                                style={{
-                                  display: "inline-flex",
-                                  alignItems: "center",
-                                  gap: "4px",
-                                  fontSize: "11px",
-                                  fontWeight: 700,
-                                  color: "#475569",
-                                  background: "#f1f5f9",
-                                  border: "1px dashed #94a3b8",
-                                  padding: "2px 8px",
-                                  borderRadius: "999px",
-                                  whiteSpace: "nowrap",
-                                }}
-                              >
-                                <span>↺ Antes:</span>
-                                <strong style={{ color: "#334155" }}>{user.estadoAnterior.nombre}</strong>
-                              </span>
-                            )}
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setUsuarioHistorialModal(user);
+                              }}
+                              title="Ver historial de cambios de estado"
+                              style={{
+                                display: "inline-flex",
+                                alignItems: "center",
+                                gap: "4px",
+                                fontSize: "11px",
+                                fontWeight: 700,
+                                color: cantHistorial > 0 ? "#0f172a" : "#64748b",
+                                background: cantHistorial > 0 ? "#e2e8f0" : "#f8fafc",
+                                border: "1px solid #cbd5e1",
+                                padding: "3px 9px",
+                                borderRadius: "999px",
+                                cursor: "pointer",
+                                whiteSpace: "nowrap",
+                              }}
+                            >
+                              <span>🕒 Historial</span>
+                              {cantHistorial > 0 && (
+                                <span
+                                  style={{
+                                    background: "#107c41",
+                                    color: "#ffffff",
+                                    borderRadius: "999px",
+                                    padding: "0 6px",
+                                    fontSize: "10.5px",
+                                    fontWeight: 800,
+                                  }}
+                                >
+                                  {cantHistorial}
+                                </span>
+                              )}
+                              <span style={{ fontSize: "9px", opacity: 0.75 }}>▾</span>
+                            </button>
                           </>
                         );
                       })()}
@@ -3640,6 +3664,15 @@ export default function Home() {
           </div>
         )}
       </main>
+
+      <HistorialEstadosModal
+        isOpen={!!usuarioHistorialModal}
+        onClose={() => setUsuarioHistorialModal(null)}
+        nroUsuario={usuarioHistorialModal?.nroUsuario}
+        nombreUsuario={usuarioHistorialModal?.nombre}
+        estadoActual={usuarioHistorialModal?.estado?.nombre || "Sin Estado"}
+        historial={usuarioHistorialModal?.historialEstados || []}
+      />
     </div>
   );
 }

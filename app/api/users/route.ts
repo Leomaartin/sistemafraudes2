@@ -30,7 +30,6 @@ export async function DELETE(req: NextRequest) {
             include: {
                 cuadrillas: true,
                 estado: true,
-                estadoAnterior: true,
                 estadoDepto: true,
                 tarifa: true,
                 rubro: true,
@@ -72,10 +71,16 @@ export async function GET(req: NextRequest) {
                     },
                 },
                 estado: true,
-                estadoAnterior: true,
                 estadoDepto: true,
                 tarifa: true,
                 rubro: true,
+                historialEstados: {
+                    orderBy: { fecha: "desc" },
+                    include: {
+                        estadoAnterior: true,
+                        estadoNuevo: true,
+                    },
+                },
             }
         });
 
@@ -231,7 +236,6 @@ export async function POST(req: NextRequest) {
             include: {
                 cuadrillas: true,
                 estado: true,
-                estadoAnterior: true,
                 estadoDepto: true,
                 tarifa: true,
                 rubro: true,
@@ -388,22 +392,29 @@ export async function PUT(req: NextRequest) {
             }
         }
 
-        // Si cambió el estado, guardar automáticamente el estado anterior y la fecha de cambio
-        let idEstadoAnteriorUpdate: number | undefined = undefined;
-        let fechaCambioEstadoUpdate: Date | undefined = undefined;
+        // Verificar si cambió el estado para registrar el movimiento en HistorialEstado
+        let debeRegistrarHistorial = false;
+        let estadoPrevioId: number | null = null;
         if (idEstado !== undefined) {
             const usuarioPrevio = await prisma.usuario.findUnique({
                 where: { id },
                 select: { idEstado: true },
             });
-            if (
-                usuarioPrevio &&
-                usuarioPrevio.idEstado !== null &&
-                usuarioPrevio.idEstado !== idEstado
-            ) {
-                idEstadoAnteriorUpdate = usuarioPrevio.idEstado;
-                fechaCambioEstadoUpdate = new Date();
+            if (usuarioPrevio && usuarioPrevio.idEstado !== idEstado) {
+                debeRegistrarHistorial = true;
+                estadoPrevioId = usuarioPrevio.idEstado;
             }
+        }
+
+        if (debeRegistrarHistorial) {
+            await prisma.historialEstado.create({
+                data: {
+                    usuarioId: id,
+                    idEstadoAnterior: estadoPrevioId,
+                    idEstadoNuevo: idEstado ?? null,
+                    fecha: new Date(),
+                },
+            });
         }
 
         const usuario = await prisma.usuario.update({
@@ -421,8 +432,6 @@ export async function PUT(req: NextRequest) {
                 fechaVto: body.fechaVto !== undefined ? (body.fechaVto ? new Date(body.fechaVto) : null) : undefined,
                 cuadrillas: cuadrillaConnectSet,
                 idEstado,
-                idEstadoAnterior: idEstadoAnteriorUpdate,
-                fechaCambioEstado: fechaCambioEstadoUpdate,
                 idTarifa,
                 esDepartamento,
                 idEstadoDepto,
@@ -439,10 +448,16 @@ export async function PUT(req: NextRequest) {
             include: {
                 cuadrillas: true,
                 estado: true,
-                estadoAnterior: true,
                 estadoDepto: true,
                 tarifa: true,
                 rubro: true,
+                historialEstados: {
+                    orderBy: { fecha: "desc" },
+                    include: {
+                        estadoAnterior: true,
+                        estadoNuevo: true,
+                    },
+                },
             }
         });
 

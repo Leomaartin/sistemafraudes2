@@ -38,6 +38,11 @@ export type Cuadrilla = Prisma.CuadrillaModel
  */
 export type Estado = Prisma.EstadoModel
 /**
+ * Model HistorialEstado
+ * 
+ */
+export type HistorialEstado = Prisma.HistorialEstadoModel
+/**
  * Model Tarifa
  * 
  */

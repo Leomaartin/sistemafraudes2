@@ -78,11 +78,17 @@ export default async function FichaUsuarioPage({ params, searchParams }: PagePro
         orderBy: { id: "desc" },
       },
       estado: true,
-      estadoAnterior: true,
       estadoDepto: true,
       tarifa: true,
       imagenes: {
         orderBy: { id: "asc" },
+      },
+      historialEstados: {
+        orderBy: { fecha: "desc" },
+        include: {
+          estadoAnterior: true,
+          estadoNuevo: true,
+        },
       },
     },
   });
@@ -215,12 +221,14 @@ export default async function FichaUsuarioPage({ params, searchParams }: PagePro
     maps: usuario.maps,
     observaciones: usuario.observaciones,
     estado: usuario.estado ? { id: usuario.estado.id, nombre: usuario.estado.nombre } : null,
-    estadoAnterior: usuario.estadoAnterior
-      ? { id: usuario.estadoAnterior.id, nombre: usuario.estadoAnterior.nombre }
-      : null,
-    fechaCambioEstadoFormatted: usuario.fechaCambioEstado
-      ? `${String(usuario.fechaCambioEstado.getDate()).padStart(2, "0")}/${String(usuario.fechaCambioEstado.getMonth() + 1).padStart(2, "0")}/${usuario.fechaCambioEstado.getFullYear()}`
-      : undefined,
+    historialEstados: (usuario.historialEstados || []).map((h) => ({
+      id: h.id,
+      idEstadoAnterior: h.idEstadoAnterior,
+      estadoAnterior: h.estadoAnterior ? { id: h.estadoAnterior.id, nombre: h.estadoAnterior.nombre } : null,
+      idEstadoNuevo: h.idEstadoNuevo,
+      estadoNuevo: h.estadoNuevo ? { id: h.estadoNuevo.id, nombre: h.estadoNuevo.nombre } : null,
+      fecha: h.fecha.toISOString(),
+    })),
     estadoDepto: usuario.estadoDepto ? { id: usuario.estadoDepto.id, nombre: usuario.estadoDepto.nombre } : null,
     tarifa: usuario.tarifa ? { id: usuario.tarifa.id, nombre: usuario.tarifa.nombre } : null,
     esDepartamento: usuario.esDepartamento,

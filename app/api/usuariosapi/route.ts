@@ -74,10 +74,16 @@ export async function GET(req: NextRequest) {
         cuadrillas: true,
         tarifa: true,
         estado: true,
-        estadoAnterior: true,
         estadoDepto: true,
         rubro: true,
         imagenes: true,
+        historialEstados: {
+          orderBy: { fecha: "desc" },
+          include: {
+            estadoAnterior: true,
+            estadoNuevo: true,
+          },
+        },
       },
     });
     return NextResponse.json(usuarios);

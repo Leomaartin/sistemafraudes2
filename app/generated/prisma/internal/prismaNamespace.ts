@@ -401,6 +401,7 @@ export const ModelName = {
   Rubro: 'Rubro',
   Cuadrilla: 'Cuadrilla',
   Estado: 'Estado',
+  HistorialEstado: 'HistorialEstado',
   Tarifa: 'Tarifa',
   UsuarioSistema: 'UsuarioSistema',
   Imagen: 'Imagen',
@@ -421,7 +422,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "usuario" | "rubro" | "cuadrilla" | "estado" | "tarifa" | "usuarioSistema" | "imagen" | "listadoCuadrilla" | "listadoItem"
+    modelProps: "usuario" | "rubro" | "cuadrilla" | "estado" | "historialEstado" | "tarifa" | "usuarioSistema" | "imagen" | "listadoCuadrilla" | "listadoItem"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -718,6 +719,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.EstadoCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.EstadoCountAggregateOutputType> | number
+        }
+      }
+    }
+    HistorialEstado: {
+      payload: Prisma.$HistorialEstadoPayload<ExtArgs>
+      fields: Prisma.HistorialEstadoFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.HistorialEstadoFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HistorialEstadoPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.HistorialEstadoFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HistorialEstadoPayload>
+        }
+        findFirst: {
+          args: Prisma.HistorialEstadoFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HistorialEstadoPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.HistorialEstadoFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HistorialEstadoPayload>
+        }
+        findMany: {
+          args: Prisma.HistorialEstadoFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HistorialEstadoPayload>[]
+        }
+        create: {
+          args: Prisma.HistorialEstadoCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HistorialEstadoPayload>
+        }
+        createMany: {
+          args: Prisma.HistorialEstadoCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.HistorialEstadoCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HistorialEstadoPayload>[]
+        }
+        delete: {
+          args: Prisma.HistorialEstadoDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HistorialEstadoPayload>
+        }
+        update: {
+          args: Prisma.HistorialEstadoUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HistorialEstadoPayload>
+        }
+        deleteMany: {
+          args: Prisma.HistorialEstadoDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.HistorialEstadoUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.HistorialEstadoUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HistorialEstadoPayload>[]
+        }
+        upsert: {
+          args: Prisma.HistorialEstadoUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HistorialEstadoPayload>
+        }
+        aggregate: {
+          args: Prisma.HistorialEstadoAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateHistorialEstado>
+        }
+        groupBy: {
+          args: Prisma.HistorialEstadoGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.HistorialEstadoGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.HistorialEstadoCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.HistorialEstadoCountAggregateOutputType> | number
         }
       }
     }
@@ -1143,8 +1218,6 @@ export const UsuarioScalarFieldEnum = {
   longitud: 'longitud',
   fechaVto: 'fechaVto',
   idEstado: 'idEstado',
-  idEstadoAnterior: 'idEstadoAnterior',
-  fechaCambioEstado: 'fechaCambioEstado',
   idTarifa: 'idTarifa',
   esDepartamento: 'esDepartamento',
   idEstadoDepto: 'idEstadoDepto',
@@ -1181,6 +1254,17 @@ export const EstadoScalarFieldEnum = {
 } as const
 
 export type EstadoScalarFieldEnum = (typeof EstadoScalarFieldEnum)[keyof typeof EstadoScalarFieldEnum]
+
+
+export const HistorialEstadoScalarFieldEnum = {
+  id: 'id',
+  usuarioId: 'usuarioId',
+  idEstadoAnterior: 'idEstadoAnterior',
+  idEstadoNuevo: 'idEstadoNuevo',
+  fecha: 'fecha'
+} as const
+
+export type HistorialEstadoScalarFieldEnum = (typeof HistorialEstadoScalarFieldEnum)[keyof typeof HistorialEstadoScalarFieldEnum]
 
 
 export const TarifaScalarFieldEnum = {
@@ -1493,6 +1577,7 @@ export type GlobalOmitConfig = {
   rubro?: Prisma.RubroOmit
   cuadrilla?: Prisma.CuadrillaOmit
   estado?: Prisma.EstadoOmit
+  historialEstado?: Prisma.HistorialEstadoOmit
   tarifa?: Prisma.TarifaOmit
   usuarioSistema?: Prisma.UsuarioSistemaOmit
   imagen?: Prisma.ImagenOmit
