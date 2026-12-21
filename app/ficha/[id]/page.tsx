@@ -7,8 +7,11 @@ import { getValidImageUrl } from "@/lib/imageUtils";
 import { getSession } from "@/lib/auth";
 import FichaCliente from "./FichaCliente";
 
+export const dynamic = "force-dynamic";
+
 interface PageProps {
   params: Promise<{ id: string }>;
+  searchParams?: Promise<{ uid?: string }>;
 }
 
 export async function generateMetadata({ params }: PageProps) {
@@ -19,9 +22,11 @@ export async function generateMetadata({ params }: PageProps) {
   };
 }
 
-export default async function FichaUsuarioPage({ params }: PageProps) {
+export default async function FichaUsuarioPage({ params, searchParams }: PageProps) {
   const { id } = await params;
+  const resolvedSearch = searchParams ? await searchParams : {};
   const decodedId = decodeURIComponent(id).trim();
+  const uidParam = resolvedSearch?.uid ? parseInt(resolvedSearch.uid, 10) : NaN;
 
   // 1. Verificar autenticación con Google
   const session = await getSession();
@@ -29,14 +34,40 @@ export default async function FichaUsuarioPage({ params }: PageProps) {
     redirect(`/login?from=/ficha/${encodeURIComponent(decodedId)}`);
   }
 
-  // Buscar por número de usuario o por ID numérico de base de datos
+  const esAdmin = !!session.esAdmin || session.role === "administrador";
+
+  // Obtener la cuadrilla actualizada desde la BD (por si se cambió sin cerrar sesión)
+  let cuadrillaIdActual: number | null = session.cuadrillaId ?? null;
+  let cuadrillaNombreActual: string | null = session.cuadrillaNombre ?? null;
+
+  if (!esAdmin && session.role === "cuadrilla" && session.email) {
+    const userDb = await prisma.usuarioSistema.findFirst({
+      where: {
+        email: { equals: session.email, mode: "insensitive" },
+        activo: true,
+      },
+      select: {
+        idCuadrilla: true,
+        cuadrilla: { select: { nombre: true } },
+      },
+    });
+    if (userDb) {
+      cuadrillaIdActual = userDb.idCuadrilla ?? cuadrillaIdActual;
+      cuadrillaNombreActual = userDb.cuadrilla?.nombre ?? cuadrillaNombreActual;
+    }
+  }
+
+  // Buscar por ID exacto (?uid=...), por número de usuario o por ID numérico
   const numId = parseInt(decodedId, 10);
   const whereOr: any[] = [{ nroUsuario: decodedId }];
   if (!isNaN(numId)) {
     whereOr.push({ id: numId });
   }
+  if (!isNaN(uidParam)) {
+    whereOr.push({ id: uidParam });
+  }
 
-  const usuario = await prisma.usuario.findFirst({
+  const candidatos = await prisma.usuario.findMany({
     where: { OR: whereOr },
     include: {
       cuadrillas: true,
@@ -54,6 +85,23 @@ export default async function FichaUsuarioPage({ params }: PageProps) {
       },
     },
   });
+
+  // Elegir el registro correcto:
+  // 1) Si vino ?uid=..., priorizar ese ID exacto
+  // 2) Si es cuadrilla, priorizar un registro que pertenezca a un listado de su cuadrilla o a su cuadrilla
+  // 3) Si hay coincidencia exacta de nroUsuario, priorizarla sobre coincidencia de ID
+  let usuario =
+    (!isNaN(uidParam) ? candidatos.find((u) => u.id === uidParam) : undefined) ||
+    (!esAdmin && session.role === "cuadrilla" && cuadrillaIdActual
+      ? candidatos.find(
+          (u) =>
+            u.listadoItems?.some((item) => item.listado?.idCuadrilla === cuadrillaIdActual) ||
+            u.cuadrillas.some((c) => c.id === cuadrillaIdActual)
+        )
+      : undefined) ||
+    candidatos.find((u) => u.nroUsuario === decodedId) ||
+    candidatos[0] ||
+    null;
 
   if (!usuario) {
     return (
@@ -82,11 +130,10 @@ export default async function FichaUsuarioPage({ params }: PageProps) {
 
   // 2. Control de acceso por Cuadrilla:
   // Permitir acceso si es administrador, si está en usuario.cuadrillas O si fue incluido en cualquier listado de su cuadrilla
-  const esAdmin = !!session.esAdmin || session.role === "administrador";
   let itemAsignadoCuadrilla: any = null;
 
   if (!esAdmin && session.role === "cuadrilla") {
-    const cuadrillaId = session.cuadrillaId;
+    const cuadrillaId = cuadrillaIdActual;
     const estaEnCuadrilla = !!cuadrillaId && usuario.cuadrillas.some((c) => c.id === cuadrillaId);
     itemAsignadoCuadrilla = cuadrillaId
       ? usuario.listadoItems?.find((item) => item.listado?.idCuadrilla === cuadrillaId)
@@ -115,7 +162,7 @@ export default async function FichaUsuarioPage({ params }: PageProps) {
             <div style={{ background: "#f8fafc", padding: "12px 14px", borderRadius: "12px", textAlign: "left", fontSize: "13px", color: "#334155", marginBottom: "20px", border: "1.5px solid #e2e8f0" }}>
               <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "4px" }}>
                 <span style={{ color: "#64748b" }}>Tu Cuadrilla:</span>
-                <span style={{ fontWeight: 800, color: "#0b5c30" }}>{session.cuadrillaNombre || `ID ${session.cuadrillaId || "Sin asignar"}`}</span>
+                <span style={{ fontWeight: 800, color: "#0b5c30" }}>{cuadrillaNombreActual || `ID ${cuadrillaIdActual || "Sin asignar"}`}</span>
               </div>
               <div style={{ display: "flex", justifyContent: "space-between" }}>
                 <span style={{ color: "#64748b" }}>Tu Cuenta:</span>

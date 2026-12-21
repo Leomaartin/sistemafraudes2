@@ -635,7 +635,7 @@ export default function VistaCuadrilla({
                     completadosMap[u.id] !== undefined
                       ? completadosMap[u.id]
                       : !!u.completado;
-                  const fichaUrl = `/ficha/${encodeURIComponent(u.nroUsuario || String(u.id))}`;
+                  const fichaUrl = `/ficha/${encodeURIComponent(u.nroUsuario || String(u.id))}?uid=${u.id}`;
                   const navUrl =
                     u.latitud && u.longitud
                       ? `https://www.google.com/maps?q=${u.latitud},${u.longitud}`
