@@ -26,6 +26,8 @@ interface FichaClienteProps {
     maps?: string | null;
     observaciones?: string | null;
     estado?: { id: number; nombre: string } | null;
+    estadoAnterior?: { id: number; nombre: string } | null;
+    fechaCambioEstadoFormatted?: string;
     estadoDepto?: { id: number; nombre: string } | null;
     tarifa?: { id: number; nombre: string } | null;
     esDepartamento?: boolean;
@@ -637,6 +639,26 @@ export default function FichaCliente({
                 <span style={{ color: "#64748b", minWidth: "100px", fontWeight: "600" }}>Ruta:</span>
                 <span style={{ fontWeight: "700", color: "#0f172a" }}>{usuario.ruta || "—"}</span>
               </div>
+
+              {usuario.estadoAnterior?.nombre && (
+                <div style={{ display: "flex", gap: "10px", alignItems: "center", flexWrap: "wrap" }}>
+                  <span style={{ color: "#64748b", minWidth: "100px", fontWeight: "600" }}>Estado anterior:</span>
+                  <span
+                    style={{
+                      fontWeight: "700",
+                      color: "#334155",
+                      background: "#f1f5f9",
+                      border: "1px dashed #94a3b8",
+                      padding: "2px 10px",
+                      borderRadius: "8px",
+                      fontSize: "13px",
+                    }}
+                  >
+                    ↺ {usuario.estadoAnterior.nombre}
+                    {usuario.fechaCambioEstadoFormatted ? ` (${usuario.fechaCambioEstadoFormatted})` : ""}
+                  </span>
+                </div>
+              )}
 
               {usuario.fechaVtoFormatted && (
                 <div style={{ display: "flex", gap: "10px" }}>

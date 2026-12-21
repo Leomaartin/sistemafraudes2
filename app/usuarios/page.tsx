@@ -38,6 +38,9 @@ export interface UsuarioItem {
   longitud?: number | null;
   fechaVto?: string | Date | null;
   idEstado: number | null;
+  idEstadoAnterior?: number | null;
+  estadoAnterior?: CatalogoItem | null;
+  fechaCambioEstado?: string | Date | null;
   idTarifa: number | null;
   esDepartamento?: boolean;
   idEstadoDepto?: number | null;
@@ -166,6 +169,7 @@ const COLUMNAS_EXPORTAR: ColumnaExportItem[] = [
 
   // Estado y Gestión
   { id: "estado", label: "Estado del Fraude", grupo: "Estado y Gestión", default: true, getValue: (u) => u.estado?.nombre || "" },
+  { id: "estadoAnterior", label: "Estado Anterior", grupo: "Estado y Gestión", default: true, getValue: (u) => u.estadoAnterior?.nombre || "" },
   {
     id: "departamento",
     label: "Departamento / Acceso",
@@ -2794,10 +2798,37 @@ export default function Home() {
                         }
                         const badgeInfo = getEstadoBadgeInfo(user.estado);
                         return (
-                          <span className={`badge-user-estado ${badgeInfo.badgeClass}`}>
-                            <span className={`estado-bullet ${badgeInfo.bulletClass}`}></span>
-                            {badgeInfo.nombre}
-                          </span>
+                          <>
+                            <span className={`badge-user-estado ${badgeInfo.badgeClass}`}>
+                              <span className={`estado-bullet ${badgeInfo.bulletClass}`}></span>
+                              {badgeInfo.nombre}
+                            </span>
+                            {user.estadoAnterior?.nombre && (
+                              <span
+                                title={
+                                  user.fechaCambioEstado
+                                    ? `Estado anterior: ${user.estadoAnterior.nombre} (cambiado el ${formatearFechaCorte(user.fechaCambioEstado)})`
+                                    : `Estado anterior: ${user.estadoAnterior.nombre}`
+                                }
+                                style={{
+                                  display: "inline-flex",
+                                  alignItems: "center",
+                                  gap: "4px",
+                                  fontSize: "11px",
+                                  fontWeight: 700,
+                                  color: "#475569",
+                                  background: "#f1f5f9",
+                                  border: "1px dashed #94a3b8",
+                                  padding: "2px 8px",
+                                  borderRadius: "999px",
+                                  whiteSpace: "nowrap",
+                                }}
+                              >
+                                <span>↺ Antes:</span>
+                                <strong style={{ color: "#334155" }}>{user.estadoAnterior.nombre}</strong>
+                              </span>
+                            )}
+                          </>
                         );
                       })()}
                       {/* BADGE SEÑALIZADOR DE SIN UBICACIÓN */}

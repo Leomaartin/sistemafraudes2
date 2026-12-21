@@ -31,6 +31,7 @@ export type UsuarioAvgAggregateOutputType = {
   latitud: number | null
   longitud: number | null
   idEstado: number | null
+  idEstadoAnterior: number | null
   idTarifa: number | null
   idEstadoDepto: number | null
   idRubro: number | null
@@ -41,6 +42,7 @@ export type UsuarioSumAggregateOutputType = {
   latitud: number | null
   longitud: number | null
   idEstado: number | null
+  idEstadoAnterior: number | null
   idTarifa: number | null
   idEstadoDepto: number | null
   idRubro: number | null
@@ -59,6 +61,8 @@ export type UsuarioMinAggregateOutputType = {
   longitud: number | null
   fechaVto: Date | null
   idEstado: number | null
+  idEstadoAnterior: number | null
+  fechaCambioEstado: Date | null
   idTarifa: number | null
   esDepartamento: boolean | null
   idEstadoDepto: number | null
@@ -83,6 +87,8 @@ export type UsuarioMaxAggregateOutputType = {
   longitud: number | null
   fechaVto: Date | null
   idEstado: number | null
+  idEstadoAnterior: number | null
+  fechaCambioEstado: Date | null
   idTarifa: number | null
   esDepartamento: boolean | null
   idEstadoDepto: number | null
@@ -107,6 +113,8 @@ export type UsuarioCountAggregateOutputType = {
   longitud: number
   fechaVto: number
   idEstado: number
+  idEstadoAnterior: number
+  fechaCambioEstado: number
   idTarifa: number
   esDepartamento: number
   idEstadoDepto: number
@@ -125,6 +133,7 @@ export type UsuarioAvgAggregateInputType = {
   latitud?: true
   longitud?: true
   idEstado?: true
+  idEstadoAnterior?: true
   idTarifa?: true
   idEstadoDepto?: true
   idRubro?: true
@@ -135,6 +144,7 @@ export type UsuarioSumAggregateInputType = {
   latitud?: true
   longitud?: true
   idEstado?: true
+  idEstadoAnterior?: true
   idTarifa?: true
   idEstadoDepto?: true
   idRubro?: true
@@ -153,6 +163,8 @@ export type UsuarioMinAggregateInputType = {
   longitud?: true
   fechaVto?: true
   idEstado?: true
+  idEstadoAnterior?: true
+  fechaCambioEstado?: true
   idTarifa?: true
   esDepartamento?: true
   idEstadoDepto?: true
@@ -177,6 +189,8 @@ export type UsuarioMaxAggregateInputType = {
   longitud?: true
   fechaVto?: true
   idEstado?: true
+  idEstadoAnterior?: true
+  fechaCambioEstado?: true
   idTarifa?: true
   esDepartamento?: true
   idEstadoDepto?: true
@@ -201,6 +215,8 @@ export type UsuarioCountAggregateInputType = {
   longitud?: true
   fechaVto?: true
   idEstado?: true
+  idEstadoAnterior?: true
+  fechaCambioEstado?: true
   idTarifa?: true
   esDepartamento?: true
   idEstadoDepto?: true
@@ -312,6 +328,8 @@ export type UsuarioGroupByOutputType = {
   longitud: number | null
   fechaVto: Date | null
   idEstado: number | null
+  idEstadoAnterior: number | null
+  fechaCambioEstado: Date | null
   idTarifa: number | null
   esDepartamento: boolean
   idEstadoDepto: number | null
@@ -359,6 +377,8 @@ export type UsuarioWhereInput = {
   longitud?: Prisma.FloatNullableFilter<"Usuario"> | number | null
   fechaVto?: Prisma.DateTimeNullableFilter<"Usuario"> | Date | string | null
   idEstado?: Prisma.IntNullableFilter<"Usuario"> | number | null
+  idEstadoAnterior?: Prisma.IntNullableFilter<"Usuario"> | number | null
+  fechaCambioEstado?: Prisma.DateTimeNullableFilter<"Usuario"> | Date | string | null
   idTarifa?: Prisma.IntNullableFilter<"Usuario"> | number | null
   esDepartamento?: Prisma.BoolFilter<"Usuario"> | boolean
   idEstadoDepto?: Prisma.IntNullableFilter<"Usuario"> | number | null
@@ -372,6 +392,7 @@ export type UsuarioWhereInput = {
   cuadrillas?: Prisma.CuadrillaListRelationFilter
   listadoItems?: Prisma.ListadoItemListRelationFilter
   estado?: Prisma.XOR<Prisma.EstadoNullableScalarRelationFilter, Prisma.EstadoWhereInput> | null
+  estadoAnterior?: Prisma.XOR<Prisma.EstadoNullableScalarRelationFilter, Prisma.EstadoWhereInput> | null
   estadoDepto?: Prisma.XOR<Prisma.EstadoNullableScalarRelationFilter, Prisma.EstadoWhereInput> | null
   tarifa?: Prisma.XOR<Prisma.TarifaNullableScalarRelationFilter, Prisma.TarifaWhereInput> | null
   rubro?: Prisma.XOR<Prisma.RubroNullableScalarRelationFilter, Prisma.RubroWhereInput> | null
@@ -390,6 +411,8 @@ export type UsuarioOrderByWithRelationInput = {
   longitud?: Prisma.SortOrderInput | Prisma.SortOrder
   fechaVto?: Prisma.SortOrderInput | Prisma.SortOrder
   idEstado?: Prisma.SortOrderInput | Prisma.SortOrder
+  idEstadoAnterior?: Prisma.SortOrderInput | Prisma.SortOrder
+  fechaCambioEstado?: Prisma.SortOrderInput | Prisma.SortOrder
   idTarifa?: Prisma.SortOrderInput | Prisma.SortOrder
   esDepartamento?: Prisma.SortOrder
   idEstadoDepto?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -403,6 +426,7 @@ export type UsuarioOrderByWithRelationInput = {
   cuadrillas?: Prisma.CuadrillaOrderByRelationAggregateInput
   listadoItems?: Prisma.ListadoItemOrderByRelationAggregateInput
   estado?: Prisma.EstadoOrderByWithRelationInput
+  estadoAnterior?: Prisma.EstadoOrderByWithRelationInput
   estadoDepto?: Prisma.EstadoOrderByWithRelationInput
   tarifa?: Prisma.TarifaOrderByWithRelationInput
   rubro?: Prisma.RubroOrderByWithRelationInput
@@ -424,6 +448,8 @@ export type UsuarioWhereUniqueInput = Prisma.AtLeast<{
   longitud?: Prisma.FloatNullableFilter<"Usuario"> | number | null
   fechaVto?: Prisma.DateTimeNullableFilter<"Usuario"> | Date | string | null
   idEstado?: Prisma.IntNullableFilter<"Usuario"> | number | null
+  idEstadoAnterior?: Prisma.IntNullableFilter<"Usuario"> | number | null
+  fechaCambioEstado?: Prisma.DateTimeNullableFilter<"Usuario"> | Date | string | null
   idTarifa?: Prisma.IntNullableFilter<"Usuario"> | number | null
   esDepartamento?: Prisma.BoolFilter<"Usuario"> | boolean
   idEstadoDepto?: Prisma.IntNullableFilter<"Usuario"> | number | null
@@ -437,6 +463,7 @@ export type UsuarioWhereUniqueInput = Prisma.AtLeast<{
   cuadrillas?: Prisma.CuadrillaListRelationFilter
   listadoItems?: Prisma.ListadoItemListRelationFilter
   estado?: Prisma.XOR<Prisma.EstadoNullableScalarRelationFilter, Prisma.EstadoWhereInput> | null
+  estadoAnterior?: Prisma.XOR<Prisma.EstadoNullableScalarRelationFilter, Prisma.EstadoWhereInput> | null
   estadoDepto?: Prisma.XOR<Prisma.EstadoNullableScalarRelationFilter, Prisma.EstadoWhereInput> | null
   tarifa?: Prisma.XOR<Prisma.TarifaNullableScalarRelationFilter, Prisma.TarifaWhereInput> | null
   rubro?: Prisma.XOR<Prisma.RubroNullableScalarRelationFilter, Prisma.RubroWhereInput> | null
@@ -455,6 +482,8 @@ export type UsuarioOrderByWithAggregationInput = {
   longitud?: Prisma.SortOrderInput | Prisma.SortOrder
   fechaVto?: Prisma.SortOrderInput | Prisma.SortOrder
   idEstado?: Prisma.SortOrderInput | Prisma.SortOrder
+  idEstadoAnterior?: Prisma.SortOrderInput | Prisma.SortOrder
+  fechaCambioEstado?: Prisma.SortOrderInput | Prisma.SortOrder
   idTarifa?: Prisma.SortOrderInput | Prisma.SortOrder
   esDepartamento?: Prisma.SortOrder
   idEstadoDepto?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -487,6 +516,8 @@ export type UsuarioScalarWhereWithAggregatesInput = {
   longitud?: Prisma.FloatNullableWithAggregatesFilter<"Usuario"> | number | null
   fechaVto?: Prisma.DateTimeNullableWithAggregatesFilter<"Usuario"> | Date | string | null
   idEstado?: Prisma.IntNullableWithAggregatesFilter<"Usuario"> | number | null
+  idEstadoAnterior?: Prisma.IntNullableWithAggregatesFilter<"Usuario"> | number | null
+  fechaCambioEstado?: Prisma.DateTimeNullableWithAggregatesFilter<"Usuario"> | Date | string | null
   idTarifa?: Prisma.IntNullableWithAggregatesFilter<"Usuario"> | number | null
   esDepartamento?: Prisma.BoolWithAggregatesFilter<"Usuario"> | boolean
   idEstadoDepto?: Prisma.IntNullableWithAggregatesFilter<"Usuario"> | number | null
@@ -509,6 +540,7 @@ export type UsuarioCreateInput = {
   latitud?: number | null
   longitud?: number | null
   fechaVto?: Date | string | null
+  fechaCambioEstado?: Date | string | null
   esDepartamento?: boolean
   paraCorte?: boolean
   fechaCorte?: Date | string | null
@@ -519,6 +551,7 @@ export type UsuarioCreateInput = {
   cuadrillas?: Prisma.CuadrillaCreateNestedManyWithoutUsuariosInput
   listadoItems?: Prisma.ListadoItemCreateNestedManyWithoutUsuarioInput
   estado?: Prisma.EstadoCreateNestedOneWithoutUsuariosInput
+  estadoAnterior?: Prisma.EstadoCreateNestedOneWithoutUsuariosAnteriorInput
   estadoDepto?: Prisma.EstadoCreateNestedOneWithoutUsuariosDeptoInput
   tarifa?: Prisma.TarifaCreateNestedOneWithoutUsuariosInput
   rubro?: Prisma.RubroCreateNestedOneWithoutUsuariosInput
@@ -537,6 +570,8 @@ export type UsuarioUncheckedCreateInput = {
   longitud?: number | null
   fechaVto?: Date | string | null
   idEstado?: number | null
+  idEstadoAnterior?: number | null
+  fechaCambioEstado?: Date | string | null
   idTarifa?: number | null
   esDepartamento?: boolean
   idEstadoDepto?: number | null
@@ -562,6 +597,7 @@ export type UsuarioUpdateInput = {
   latitud?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   longitud?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   fechaVto?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  fechaCambioEstado?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   esDepartamento?: Prisma.BoolFieldUpdateOperationsInput | boolean
   paraCorte?: Prisma.BoolFieldUpdateOperationsInput | boolean
   fechaCorte?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -572,6 +608,7 @@ export type UsuarioUpdateInput = {
   cuadrillas?: Prisma.CuadrillaUpdateManyWithoutUsuariosNestedInput
   listadoItems?: Prisma.ListadoItemUpdateManyWithoutUsuarioNestedInput
   estado?: Prisma.EstadoUpdateOneWithoutUsuariosNestedInput
+  estadoAnterior?: Prisma.EstadoUpdateOneWithoutUsuariosAnteriorNestedInput
   estadoDepto?: Prisma.EstadoUpdateOneWithoutUsuariosDeptoNestedInput
   tarifa?: Prisma.TarifaUpdateOneWithoutUsuariosNestedInput
   rubro?: Prisma.RubroUpdateOneWithoutUsuariosNestedInput
@@ -590,6 +627,8 @@ export type UsuarioUncheckedUpdateInput = {
   longitud?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   fechaVto?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   idEstado?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  idEstadoAnterior?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  fechaCambioEstado?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   idTarifa?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   esDepartamento?: Prisma.BoolFieldUpdateOperationsInput | boolean
   idEstadoDepto?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -617,6 +656,8 @@ export type UsuarioCreateManyInput = {
   longitud?: number | null
   fechaVto?: Date | string | null
   idEstado?: number | null
+  idEstadoAnterior?: number | null
+  fechaCambioEstado?: Date | string | null
   idTarifa?: number | null
   esDepartamento?: boolean
   idEstadoDepto?: number | null
@@ -639,6 +680,7 @@ export type UsuarioUpdateManyMutationInput = {
   latitud?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   longitud?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   fechaVto?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  fechaCambioEstado?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   esDepartamento?: Prisma.BoolFieldUpdateOperationsInput | boolean
   paraCorte?: Prisma.BoolFieldUpdateOperationsInput | boolean
   fechaCorte?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -660,6 +702,8 @@ export type UsuarioUncheckedUpdateManyInput = {
   longitud?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   fechaVto?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   idEstado?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  idEstadoAnterior?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  fechaCambioEstado?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   idTarifa?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   esDepartamento?: Prisma.BoolFieldUpdateOperationsInput | boolean
   idEstadoDepto?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -684,6 +728,8 @@ export type UsuarioCountOrderByAggregateInput = {
   longitud?: Prisma.SortOrder
   fechaVto?: Prisma.SortOrder
   idEstado?: Prisma.SortOrder
+  idEstadoAnterior?: Prisma.SortOrder
+  fechaCambioEstado?: Prisma.SortOrder
   idTarifa?: Prisma.SortOrder
   esDepartamento?: Prisma.SortOrder
   idEstadoDepto?: Prisma.SortOrder
@@ -700,6 +746,7 @@ export type UsuarioAvgOrderByAggregateInput = {
   latitud?: Prisma.SortOrder
   longitud?: Prisma.SortOrder
   idEstado?: Prisma.SortOrder
+  idEstadoAnterior?: Prisma.SortOrder
   idTarifa?: Prisma.SortOrder
   idEstadoDepto?: Prisma.SortOrder
   idRubro?: Prisma.SortOrder
@@ -718,6 +765,8 @@ export type UsuarioMaxOrderByAggregateInput = {
   longitud?: Prisma.SortOrder
   fechaVto?: Prisma.SortOrder
   idEstado?: Prisma.SortOrder
+  idEstadoAnterior?: Prisma.SortOrder
+  fechaCambioEstado?: Prisma.SortOrder
   idTarifa?: Prisma.SortOrder
   esDepartamento?: Prisma.SortOrder
   idEstadoDepto?: Prisma.SortOrder
@@ -742,6 +791,8 @@ export type UsuarioMinOrderByAggregateInput = {
   longitud?: Prisma.SortOrder
   fechaVto?: Prisma.SortOrder
   idEstado?: Prisma.SortOrder
+  idEstadoAnterior?: Prisma.SortOrder
+  fechaCambioEstado?: Prisma.SortOrder
   idTarifa?: Prisma.SortOrder
   esDepartamento?: Prisma.SortOrder
   idEstadoDepto?: Prisma.SortOrder
@@ -758,6 +809,7 @@ export type UsuarioSumOrderByAggregateInput = {
   latitud?: Prisma.SortOrder
   longitud?: Prisma.SortOrder
   idEstado?: Prisma.SortOrder
+  idEstadoAnterior?: Prisma.SortOrder
   idTarifa?: Prisma.SortOrder
   idEstadoDepto?: Prisma.SortOrder
   idRubro?: Prisma.SortOrder
@@ -905,6 +957,13 @@ export type UsuarioCreateNestedManyWithoutEstadoInput = {
   connect?: Prisma.UsuarioWhereUniqueInput | Prisma.UsuarioWhereUniqueInput[]
 }
 
+export type UsuarioCreateNestedManyWithoutEstadoAnteriorInput = {
+  create?: Prisma.XOR<Prisma.UsuarioCreateWithoutEstadoAnteriorInput, Prisma.UsuarioUncheckedCreateWithoutEstadoAnteriorInput> | Prisma.UsuarioCreateWithoutEstadoAnteriorInput[] | Prisma.UsuarioUncheckedCreateWithoutEstadoAnteriorInput[]
+  connectOrCreate?: Prisma.UsuarioCreateOrConnectWithoutEstadoAnteriorInput | Prisma.UsuarioCreateOrConnectWithoutEstadoAnteriorInput[]
+  createMany?: Prisma.UsuarioCreateManyEstadoAnteriorInputEnvelope
+  connect?: Prisma.UsuarioWhereUniqueInput | Prisma.UsuarioWhereUniqueInput[]
+}
+
 export type UsuarioCreateNestedManyWithoutEstadoDeptoInput = {
   create?: Prisma.XOR<Prisma.UsuarioCreateWithoutEstadoDeptoInput, Prisma.UsuarioUncheckedCreateWithoutEstadoDeptoInput> | Prisma.UsuarioCreateWithoutEstadoDeptoInput[] | Prisma.UsuarioUncheckedCreateWithoutEstadoDeptoInput[]
   connectOrCreate?: Prisma.UsuarioCreateOrConnectWithoutEstadoDeptoInput | Prisma.UsuarioCreateOrConnectWithoutEstadoDeptoInput[]
@@ -916,6 +975,13 @@ export type UsuarioUncheckedCreateNestedManyWithoutEstadoInput = {
   create?: Prisma.XOR<Prisma.UsuarioCreateWithoutEstadoInput, Prisma.UsuarioUncheckedCreateWithoutEstadoInput> | Prisma.UsuarioCreateWithoutEstadoInput[] | Prisma.UsuarioUncheckedCreateWithoutEstadoInput[]
   connectOrCreate?: Prisma.UsuarioCreateOrConnectWithoutEstadoInput | Prisma.UsuarioCreateOrConnectWithoutEstadoInput[]
   createMany?: Prisma.UsuarioCreateManyEstadoInputEnvelope
+  connect?: Prisma.UsuarioWhereUniqueInput | Prisma.UsuarioWhereUniqueInput[]
+}
+
+export type UsuarioUncheckedCreateNestedManyWithoutEstadoAnteriorInput = {
+  create?: Prisma.XOR<Prisma.UsuarioCreateWithoutEstadoAnteriorInput, Prisma.UsuarioUncheckedCreateWithoutEstadoAnteriorInput> | Prisma.UsuarioCreateWithoutEstadoAnteriorInput[] | Prisma.UsuarioUncheckedCreateWithoutEstadoAnteriorInput[]
+  connectOrCreate?: Prisma.UsuarioCreateOrConnectWithoutEstadoAnteriorInput | Prisma.UsuarioCreateOrConnectWithoutEstadoAnteriorInput[]
+  createMany?: Prisma.UsuarioCreateManyEstadoAnteriorInputEnvelope
   connect?: Prisma.UsuarioWhereUniqueInput | Prisma.UsuarioWhereUniqueInput[]
 }
 
@@ -937,6 +1003,20 @@ export type UsuarioUpdateManyWithoutEstadoNestedInput = {
   connect?: Prisma.UsuarioWhereUniqueInput | Prisma.UsuarioWhereUniqueInput[]
   update?: Prisma.UsuarioUpdateWithWhereUniqueWithoutEstadoInput | Prisma.UsuarioUpdateWithWhereUniqueWithoutEstadoInput[]
   updateMany?: Prisma.UsuarioUpdateManyWithWhereWithoutEstadoInput | Prisma.UsuarioUpdateManyWithWhereWithoutEstadoInput[]
+  deleteMany?: Prisma.UsuarioScalarWhereInput | Prisma.UsuarioScalarWhereInput[]
+}
+
+export type UsuarioUpdateManyWithoutEstadoAnteriorNestedInput = {
+  create?: Prisma.XOR<Prisma.UsuarioCreateWithoutEstadoAnteriorInput, Prisma.UsuarioUncheckedCreateWithoutEstadoAnteriorInput> | Prisma.UsuarioCreateWithoutEstadoAnteriorInput[] | Prisma.UsuarioUncheckedCreateWithoutEstadoAnteriorInput[]
+  connectOrCreate?: Prisma.UsuarioCreateOrConnectWithoutEstadoAnteriorInput | Prisma.UsuarioCreateOrConnectWithoutEstadoAnteriorInput[]
+  upsert?: Prisma.UsuarioUpsertWithWhereUniqueWithoutEstadoAnteriorInput | Prisma.UsuarioUpsertWithWhereUniqueWithoutEstadoAnteriorInput[]
+  createMany?: Prisma.UsuarioCreateManyEstadoAnteriorInputEnvelope
+  set?: Prisma.UsuarioWhereUniqueInput | Prisma.UsuarioWhereUniqueInput[]
+  disconnect?: Prisma.UsuarioWhereUniqueInput | Prisma.UsuarioWhereUniqueInput[]
+  delete?: Prisma.UsuarioWhereUniqueInput | Prisma.UsuarioWhereUniqueInput[]
+  connect?: Prisma.UsuarioWhereUniqueInput | Prisma.UsuarioWhereUniqueInput[]
+  update?: Prisma.UsuarioUpdateWithWhereUniqueWithoutEstadoAnteriorInput | Prisma.UsuarioUpdateWithWhereUniqueWithoutEstadoAnteriorInput[]
+  updateMany?: Prisma.UsuarioUpdateManyWithWhereWithoutEstadoAnteriorInput | Prisma.UsuarioUpdateManyWithWhereWithoutEstadoAnteriorInput[]
   deleteMany?: Prisma.UsuarioScalarWhereInput | Prisma.UsuarioScalarWhereInput[]
 }
 
@@ -965,6 +1045,20 @@ export type UsuarioUncheckedUpdateManyWithoutEstadoNestedInput = {
   connect?: Prisma.UsuarioWhereUniqueInput | Prisma.UsuarioWhereUniqueInput[]
   update?: Prisma.UsuarioUpdateWithWhereUniqueWithoutEstadoInput | Prisma.UsuarioUpdateWithWhereUniqueWithoutEstadoInput[]
   updateMany?: Prisma.UsuarioUpdateManyWithWhereWithoutEstadoInput | Prisma.UsuarioUpdateManyWithWhereWithoutEstadoInput[]
+  deleteMany?: Prisma.UsuarioScalarWhereInput | Prisma.UsuarioScalarWhereInput[]
+}
+
+export type UsuarioUncheckedUpdateManyWithoutEstadoAnteriorNestedInput = {
+  create?: Prisma.XOR<Prisma.UsuarioCreateWithoutEstadoAnteriorInput, Prisma.UsuarioUncheckedCreateWithoutEstadoAnteriorInput> | Prisma.UsuarioCreateWithoutEstadoAnteriorInput[] | Prisma.UsuarioUncheckedCreateWithoutEstadoAnteriorInput[]
+  connectOrCreate?: Prisma.UsuarioCreateOrConnectWithoutEstadoAnteriorInput | Prisma.UsuarioCreateOrConnectWithoutEstadoAnteriorInput[]
+  upsert?: Prisma.UsuarioUpsertWithWhereUniqueWithoutEstadoAnteriorInput | Prisma.UsuarioUpsertWithWhereUniqueWithoutEstadoAnteriorInput[]
+  createMany?: Prisma.UsuarioCreateManyEstadoAnteriorInputEnvelope
+  set?: Prisma.UsuarioWhereUniqueInput | Prisma.UsuarioWhereUniqueInput[]
+  disconnect?: Prisma.UsuarioWhereUniqueInput | Prisma.UsuarioWhereUniqueInput[]
+  delete?: Prisma.UsuarioWhereUniqueInput | Prisma.UsuarioWhereUniqueInput[]
+  connect?: Prisma.UsuarioWhereUniqueInput | Prisma.UsuarioWhereUniqueInput[]
+  update?: Prisma.UsuarioUpdateWithWhereUniqueWithoutEstadoAnteriorInput | Prisma.UsuarioUpdateWithWhereUniqueWithoutEstadoAnteriorInput[]
+  updateMany?: Prisma.UsuarioUpdateManyWithWhereWithoutEstadoAnteriorInput | Prisma.UsuarioUpdateManyWithWhereWithoutEstadoAnteriorInput[]
   deleteMany?: Prisma.UsuarioScalarWhereInput | Prisma.UsuarioScalarWhereInput[]
 }
 
@@ -1063,6 +1157,7 @@ export type UsuarioCreateWithoutRubroInput = {
   latitud?: number | null
   longitud?: number | null
   fechaVto?: Date | string | null
+  fechaCambioEstado?: Date | string | null
   esDepartamento?: boolean
   paraCorte?: boolean
   fechaCorte?: Date | string | null
@@ -1073,6 +1168,7 @@ export type UsuarioCreateWithoutRubroInput = {
   cuadrillas?: Prisma.CuadrillaCreateNestedManyWithoutUsuariosInput
   listadoItems?: Prisma.ListadoItemCreateNestedManyWithoutUsuarioInput
   estado?: Prisma.EstadoCreateNestedOneWithoutUsuariosInput
+  estadoAnterior?: Prisma.EstadoCreateNestedOneWithoutUsuariosAnteriorInput
   estadoDepto?: Prisma.EstadoCreateNestedOneWithoutUsuariosDeptoInput
   tarifa?: Prisma.TarifaCreateNestedOneWithoutUsuariosInput
 }
@@ -1090,6 +1186,8 @@ export type UsuarioUncheckedCreateWithoutRubroInput = {
   longitud?: number | null
   fechaVto?: Date | string | null
   idEstado?: number | null
+  idEstadoAnterior?: number | null
+  fechaCambioEstado?: Date | string | null
   idTarifa?: number | null
   esDepartamento?: boolean
   idEstadoDepto?: number | null
@@ -1145,6 +1243,8 @@ export type UsuarioScalarWhereInput = {
   longitud?: Prisma.FloatNullableFilter<"Usuario"> | number | null
   fechaVto?: Prisma.DateTimeNullableFilter<"Usuario"> | Date | string | null
   idEstado?: Prisma.IntNullableFilter<"Usuario"> | number | null
+  idEstadoAnterior?: Prisma.IntNullableFilter<"Usuario"> | number | null
+  fechaCambioEstado?: Prisma.DateTimeNullableFilter<"Usuario"> | Date | string | null
   idTarifa?: Prisma.IntNullableFilter<"Usuario"> | number | null
   esDepartamento?: Prisma.BoolFilter<"Usuario"> | boolean
   idEstadoDepto?: Prisma.IntNullableFilter<"Usuario"> | number | null
@@ -1167,6 +1267,7 @@ export type UsuarioCreateWithoutCuadrillasInput = {
   latitud?: number | null
   longitud?: number | null
   fechaVto?: Date | string | null
+  fechaCambioEstado?: Date | string | null
   esDepartamento?: boolean
   paraCorte?: boolean
   fechaCorte?: Date | string | null
@@ -1176,6 +1277,7 @@ export type UsuarioCreateWithoutCuadrillasInput = {
   imagenes?: Prisma.ImagenCreateNestedManyWithoutUsuarioInput
   listadoItems?: Prisma.ListadoItemCreateNestedManyWithoutUsuarioInput
   estado?: Prisma.EstadoCreateNestedOneWithoutUsuariosInput
+  estadoAnterior?: Prisma.EstadoCreateNestedOneWithoutUsuariosAnteriorInput
   estadoDepto?: Prisma.EstadoCreateNestedOneWithoutUsuariosDeptoInput
   tarifa?: Prisma.TarifaCreateNestedOneWithoutUsuariosInput
   rubro?: Prisma.RubroCreateNestedOneWithoutUsuariosInput
@@ -1194,6 +1296,8 @@ export type UsuarioUncheckedCreateWithoutCuadrillasInput = {
   longitud?: number | null
   fechaVto?: Date | string | null
   idEstado?: number | null
+  idEstadoAnterior?: number | null
+  fechaCambioEstado?: Date | string | null
   idTarifa?: number | null
   esDepartamento?: boolean
   idEstadoDepto?: number | null
@@ -1239,6 +1343,7 @@ export type UsuarioCreateWithoutEstadoInput = {
   latitud?: number | null
   longitud?: number | null
   fechaVto?: Date | string | null
+  fechaCambioEstado?: Date | string | null
   esDepartamento?: boolean
   paraCorte?: boolean
   fechaCorte?: Date | string | null
@@ -1248,6 +1353,7 @@ export type UsuarioCreateWithoutEstadoInput = {
   imagenes?: Prisma.ImagenCreateNestedManyWithoutUsuarioInput
   cuadrillas?: Prisma.CuadrillaCreateNestedManyWithoutUsuariosInput
   listadoItems?: Prisma.ListadoItemCreateNestedManyWithoutUsuarioInput
+  estadoAnterior?: Prisma.EstadoCreateNestedOneWithoutUsuariosAnteriorInput
   estadoDepto?: Prisma.EstadoCreateNestedOneWithoutUsuariosDeptoInput
   tarifa?: Prisma.TarifaCreateNestedOneWithoutUsuariosInput
   rubro?: Prisma.RubroCreateNestedOneWithoutUsuariosInput
@@ -1265,6 +1371,8 @@ export type UsuarioUncheckedCreateWithoutEstadoInput = {
   latitud?: number | null
   longitud?: number | null
   fechaVto?: Date | string | null
+  idEstadoAnterior?: number | null
+  fechaCambioEstado?: Date | string | null
   idTarifa?: number | null
   esDepartamento?: boolean
   idEstadoDepto?: number | null
@@ -1289,6 +1397,71 @@ export type UsuarioCreateManyEstadoInputEnvelope = {
   skipDuplicates?: boolean
 }
 
+export type UsuarioCreateWithoutEstadoAnteriorInput = {
+  nroUsuario: string
+  nombre: string
+  domicilio?: string | null
+  ruta?: string | null
+  observaciones?: string | null
+  maps?: string | null
+  medidor?: string | null
+  latitud?: number | null
+  longitud?: number | null
+  fechaVto?: Date | string | null
+  fechaCambioEstado?: Date | string | null
+  esDepartamento?: boolean
+  paraCorte?: boolean
+  fechaCorte?: Date | string | null
+  completado?: boolean
+  rubroComercio?: string | null
+  nombreComercio?: string | null
+  imagenes?: Prisma.ImagenCreateNestedManyWithoutUsuarioInput
+  cuadrillas?: Prisma.CuadrillaCreateNestedManyWithoutUsuariosInput
+  listadoItems?: Prisma.ListadoItemCreateNestedManyWithoutUsuarioInput
+  estado?: Prisma.EstadoCreateNestedOneWithoutUsuariosInput
+  estadoDepto?: Prisma.EstadoCreateNestedOneWithoutUsuariosDeptoInput
+  tarifa?: Prisma.TarifaCreateNestedOneWithoutUsuariosInput
+  rubro?: Prisma.RubroCreateNestedOneWithoutUsuariosInput
+}
+
+export type UsuarioUncheckedCreateWithoutEstadoAnteriorInput = {
+  id?: number
+  nroUsuario: string
+  nombre: string
+  domicilio?: string | null
+  ruta?: string | null
+  observaciones?: string | null
+  maps?: string | null
+  medidor?: string | null
+  latitud?: number | null
+  longitud?: number | null
+  fechaVto?: Date | string | null
+  idEstado?: number | null
+  fechaCambioEstado?: Date | string | null
+  idTarifa?: number | null
+  esDepartamento?: boolean
+  idEstadoDepto?: number | null
+  paraCorte?: boolean
+  fechaCorte?: Date | string | null
+  completado?: boolean
+  rubroComercio?: string | null
+  idRubro?: number | null
+  nombreComercio?: string | null
+  imagenes?: Prisma.ImagenUncheckedCreateNestedManyWithoutUsuarioInput
+  cuadrillas?: Prisma.CuadrillaUncheckedCreateNestedManyWithoutUsuariosInput
+  listadoItems?: Prisma.ListadoItemUncheckedCreateNestedManyWithoutUsuarioInput
+}
+
+export type UsuarioCreateOrConnectWithoutEstadoAnteriorInput = {
+  where: Prisma.UsuarioWhereUniqueInput
+  create: Prisma.XOR<Prisma.UsuarioCreateWithoutEstadoAnteriorInput, Prisma.UsuarioUncheckedCreateWithoutEstadoAnteriorInput>
+}
+
+export type UsuarioCreateManyEstadoAnteriorInputEnvelope = {
+  data: Prisma.UsuarioCreateManyEstadoAnteriorInput | Prisma.UsuarioCreateManyEstadoAnteriorInput[]
+  skipDuplicates?: boolean
+}
+
 export type UsuarioCreateWithoutEstadoDeptoInput = {
   nroUsuario: string
   nombre: string
@@ -1300,6 +1473,7 @@ export type UsuarioCreateWithoutEstadoDeptoInput = {
   latitud?: number | null
   longitud?: number | null
   fechaVto?: Date | string | null
+  fechaCambioEstado?: Date | string | null
   esDepartamento?: boolean
   paraCorte?: boolean
   fechaCorte?: Date | string | null
@@ -1310,6 +1484,7 @@ export type UsuarioCreateWithoutEstadoDeptoInput = {
   cuadrillas?: Prisma.CuadrillaCreateNestedManyWithoutUsuariosInput
   listadoItems?: Prisma.ListadoItemCreateNestedManyWithoutUsuarioInput
   estado?: Prisma.EstadoCreateNestedOneWithoutUsuariosInput
+  estadoAnterior?: Prisma.EstadoCreateNestedOneWithoutUsuariosAnteriorInput
   tarifa?: Prisma.TarifaCreateNestedOneWithoutUsuariosInput
   rubro?: Prisma.RubroCreateNestedOneWithoutUsuariosInput
 }
@@ -1327,6 +1502,8 @@ export type UsuarioUncheckedCreateWithoutEstadoDeptoInput = {
   longitud?: number | null
   fechaVto?: Date | string | null
   idEstado?: number | null
+  idEstadoAnterior?: number | null
+  fechaCambioEstado?: Date | string | null
   idTarifa?: number | null
   esDepartamento?: boolean
   paraCorte?: boolean
@@ -1366,6 +1543,22 @@ export type UsuarioUpdateManyWithWhereWithoutEstadoInput = {
   data: Prisma.XOR<Prisma.UsuarioUpdateManyMutationInput, Prisma.UsuarioUncheckedUpdateManyWithoutEstadoInput>
 }
 
+export type UsuarioUpsertWithWhereUniqueWithoutEstadoAnteriorInput = {
+  where: Prisma.UsuarioWhereUniqueInput
+  update: Prisma.XOR<Prisma.UsuarioUpdateWithoutEstadoAnteriorInput, Prisma.UsuarioUncheckedUpdateWithoutEstadoAnteriorInput>
+  create: Prisma.XOR<Prisma.UsuarioCreateWithoutEstadoAnteriorInput, Prisma.UsuarioUncheckedCreateWithoutEstadoAnteriorInput>
+}
+
+export type UsuarioUpdateWithWhereUniqueWithoutEstadoAnteriorInput = {
+  where: Prisma.UsuarioWhereUniqueInput
+  data: Prisma.XOR<Prisma.UsuarioUpdateWithoutEstadoAnteriorInput, Prisma.UsuarioUncheckedUpdateWithoutEstadoAnteriorInput>
+}
+
+export type UsuarioUpdateManyWithWhereWithoutEstadoAnteriorInput = {
+  where: Prisma.UsuarioScalarWhereInput
+  data: Prisma.XOR<Prisma.UsuarioUpdateManyMutationInput, Prisma.UsuarioUncheckedUpdateManyWithoutEstadoAnteriorInput>
+}
+
 export type UsuarioUpsertWithWhereUniqueWithoutEstadoDeptoInput = {
   where: Prisma.UsuarioWhereUniqueInput
   update: Prisma.XOR<Prisma.UsuarioUpdateWithoutEstadoDeptoInput, Prisma.UsuarioUncheckedUpdateWithoutEstadoDeptoInput>
@@ -1393,6 +1586,7 @@ export type UsuarioCreateWithoutTarifaInput = {
   latitud?: number | null
   longitud?: number | null
   fechaVto?: Date | string | null
+  fechaCambioEstado?: Date | string | null
   esDepartamento?: boolean
   paraCorte?: boolean
   fechaCorte?: Date | string | null
@@ -1403,6 +1597,7 @@ export type UsuarioCreateWithoutTarifaInput = {
   cuadrillas?: Prisma.CuadrillaCreateNestedManyWithoutUsuariosInput
   listadoItems?: Prisma.ListadoItemCreateNestedManyWithoutUsuarioInput
   estado?: Prisma.EstadoCreateNestedOneWithoutUsuariosInput
+  estadoAnterior?: Prisma.EstadoCreateNestedOneWithoutUsuariosAnteriorInput
   estadoDepto?: Prisma.EstadoCreateNestedOneWithoutUsuariosDeptoInput
   rubro?: Prisma.RubroCreateNestedOneWithoutUsuariosInput
 }
@@ -1420,6 +1615,8 @@ export type UsuarioUncheckedCreateWithoutTarifaInput = {
   longitud?: number | null
   fechaVto?: Date | string | null
   idEstado?: number | null
+  idEstadoAnterior?: number | null
+  fechaCambioEstado?: Date | string | null
   esDepartamento?: boolean
   idEstadoDepto?: number | null
   paraCorte?: boolean
@@ -1470,6 +1667,7 @@ export type UsuarioCreateWithoutImagenesInput = {
   latitud?: number | null
   longitud?: number | null
   fechaVto?: Date | string | null
+  fechaCambioEstado?: Date | string | null
   esDepartamento?: boolean
   paraCorte?: boolean
   fechaCorte?: Date | string | null
@@ -1479,6 +1677,7 @@ export type UsuarioCreateWithoutImagenesInput = {
   cuadrillas?: Prisma.CuadrillaCreateNestedManyWithoutUsuariosInput
   listadoItems?: Prisma.ListadoItemCreateNestedManyWithoutUsuarioInput
   estado?: Prisma.EstadoCreateNestedOneWithoutUsuariosInput
+  estadoAnterior?: Prisma.EstadoCreateNestedOneWithoutUsuariosAnteriorInput
   estadoDepto?: Prisma.EstadoCreateNestedOneWithoutUsuariosDeptoInput
   tarifa?: Prisma.TarifaCreateNestedOneWithoutUsuariosInput
   rubro?: Prisma.RubroCreateNestedOneWithoutUsuariosInput
@@ -1497,6 +1696,8 @@ export type UsuarioUncheckedCreateWithoutImagenesInput = {
   longitud?: number | null
   fechaVto?: Date | string | null
   idEstado?: number | null
+  idEstadoAnterior?: number | null
+  fechaCambioEstado?: Date | string | null
   idTarifa?: number | null
   esDepartamento?: boolean
   idEstadoDepto?: number | null
@@ -1537,6 +1738,7 @@ export type UsuarioUpdateWithoutImagenesInput = {
   latitud?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   longitud?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   fechaVto?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  fechaCambioEstado?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   esDepartamento?: Prisma.BoolFieldUpdateOperationsInput | boolean
   paraCorte?: Prisma.BoolFieldUpdateOperationsInput | boolean
   fechaCorte?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1546,6 +1748,7 @@ export type UsuarioUpdateWithoutImagenesInput = {
   cuadrillas?: Prisma.CuadrillaUpdateManyWithoutUsuariosNestedInput
   listadoItems?: Prisma.ListadoItemUpdateManyWithoutUsuarioNestedInput
   estado?: Prisma.EstadoUpdateOneWithoutUsuariosNestedInput
+  estadoAnterior?: Prisma.EstadoUpdateOneWithoutUsuariosAnteriorNestedInput
   estadoDepto?: Prisma.EstadoUpdateOneWithoutUsuariosDeptoNestedInput
   tarifa?: Prisma.TarifaUpdateOneWithoutUsuariosNestedInput
   rubro?: Prisma.RubroUpdateOneWithoutUsuariosNestedInput
@@ -1564,6 +1767,8 @@ export type UsuarioUncheckedUpdateWithoutImagenesInput = {
   longitud?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   fechaVto?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   idEstado?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  idEstadoAnterior?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  fechaCambioEstado?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   idTarifa?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   esDepartamento?: Prisma.BoolFieldUpdateOperationsInput | boolean
   idEstadoDepto?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -1588,6 +1793,7 @@ export type UsuarioCreateWithoutListadoItemsInput = {
   latitud?: number | null
   longitud?: number | null
   fechaVto?: Date | string | null
+  fechaCambioEstado?: Date | string | null
   esDepartamento?: boolean
   paraCorte?: boolean
   fechaCorte?: Date | string | null
@@ -1597,6 +1803,7 @@ export type UsuarioCreateWithoutListadoItemsInput = {
   imagenes?: Prisma.ImagenCreateNestedManyWithoutUsuarioInput
   cuadrillas?: Prisma.CuadrillaCreateNestedManyWithoutUsuariosInput
   estado?: Prisma.EstadoCreateNestedOneWithoutUsuariosInput
+  estadoAnterior?: Prisma.EstadoCreateNestedOneWithoutUsuariosAnteriorInput
   estadoDepto?: Prisma.EstadoCreateNestedOneWithoutUsuariosDeptoInput
   tarifa?: Prisma.TarifaCreateNestedOneWithoutUsuariosInput
   rubro?: Prisma.RubroCreateNestedOneWithoutUsuariosInput
@@ -1615,6 +1822,8 @@ export type UsuarioUncheckedCreateWithoutListadoItemsInput = {
   longitud?: number | null
   fechaVto?: Date | string | null
   idEstado?: number | null
+  idEstadoAnterior?: number | null
+  fechaCambioEstado?: Date | string | null
   idTarifa?: number | null
   esDepartamento?: boolean
   idEstadoDepto?: number | null
@@ -1655,6 +1864,7 @@ export type UsuarioUpdateWithoutListadoItemsInput = {
   latitud?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   longitud?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   fechaVto?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  fechaCambioEstado?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   esDepartamento?: Prisma.BoolFieldUpdateOperationsInput | boolean
   paraCorte?: Prisma.BoolFieldUpdateOperationsInput | boolean
   fechaCorte?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1664,6 +1874,7 @@ export type UsuarioUpdateWithoutListadoItemsInput = {
   imagenes?: Prisma.ImagenUpdateManyWithoutUsuarioNestedInput
   cuadrillas?: Prisma.CuadrillaUpdateManyWithoutUsuariosNestedInput
   estado?: Prisma.EstadoUpdateOneWithoutUsuariosNestedInput
+  estadoAnterior?: Prisma.EstadoUpdateOneWithoutUsuariosAnteriorNestedInput
   estadoDepto?: Prisma.EstadoUpdateOneWithoutUsuariosDeptoNestedInput
   tarifa?: Prisma.TarifaUpdateOneWithoutUsuariosNestedInput
   rubro?: Prisma.RubroUpdateOneWithoutUsuariosNestedInput
@@ -1682,6 +1893,8 @@ export type UsuarioUncheckedUpdateWithoutListadoItemsInput = {
   longitud?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   fechaVto?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   idEstado?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  idEstadoAnterior?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  fechaCambioEstado?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   idTarifa?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   esDepartamento?: Prisma.BoolFieldUpdateOperationsInput | boolean
   idEstadoDepto?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -1708,6 +1921,8 @@ export type UsuarioCreateManyRubroInput = {
   longitud?: number | null
   fechaVto?: Date | string | null
   idEstado?: number | null
+  idEstadoAnterior?: number | null
+  fechaCambioEstado?: Date | string | null
   idTarifa?: number | null
   esDepartamento?: boolean
   idEstadoDepto?: number | null
@@ -1729,6 +1944,7 @@ export type UsuarioUpdateWithoutRubroInput = {
   latitud?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   longitud?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   fechaVto?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  fechaCambioEstado?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   esDepartamento?: Prisma.BoolFieldUpdateOperationsInput | boolean
   paraCorte?: Prisma.BoolFieldUpdateOperationsInput | boolean
   fechaCorte?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1739,6 +1955,7 @@ export type UsuarioUpdateWithoutRubroInput = {
   cuadrillas?: Prisma.CuadrillaUpdateManyWithoutUsuariosNestedInput
   listadoItems?: Prisma.ListadoItemUpdateManyWithoutUsuarioNestedInput
   estado?: Prisma.EstadoUpdateOneWithoutUsuariosNestedInput
+  estadoAnterior?: Prisma.EstadoUpdateOneWithoutUsuariosAnteriorNestedInput
   estadoDepto?: Prisma.EstadoUpdateOneWithoutUsuariosDeptoNestedInput
   tarifa?: Prisma.TarifaUpdateOneWithoutUsuariosNestedInput
 }
@@ -1756,6 +1973,8 @@ export type UsuarioUncheckedUpdateWithoutRubroInput = {
   longitud?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   fechaVto?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   idEstado?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  idEstadoAnterior?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  fechaCambioEstado?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   idTarifa?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   esDepartamento?: Prisma.BoolFieldUpdateOperationsInput | boolean
   idEstadoDepto?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -1782,6 +2001,8 @@ export type UsuarioUncheckedUpdateManyWithoutRubroInput = {
   longitud?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   fechaVto?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   idEstado?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  idEstadoAnterior?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  fechaCambioEstado?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   idTarifa?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   esDepartamento?: Prisma.BoolFieldUpdateOperationsInput | boolean
   idEstadoDepto?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -1803,6 +2024,7 @@ export type UsuarioUpdateWithoutCuadrillasInput = {
   latitud?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   longitud?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   fechaVto?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  fechaCambioEstado?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   esDepartamento?: Prisma.BoolFieldUpdateOperationsInput | boolean
   paraCorte?: Prisma.BoolFieldUpdateOperationsInput | boolean
   fechaCorte?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1812,6 +2034,7 @@ export type UsuarioUpdateWithoutCuadrillasInput = {
   imagenes?: Prisma.ImagenUpdateManyWithoutUsuarioNestedInput
   listadoItems?: Prisma.ListadoItemUpdateManyWithoutUsuarioNestedInput
   estado?: Prisma.EstadoUpdateOneWithoutUsuariosNestedInput
+  estadoAnterior?: Prisma.EstadoUpdateOneWithoutUsuariosAnteriorNestedInput
   estadoDepto?: Prisma.EstadoUpdateOneWithoutUsuariosDeptoNestedInput
   tarifa?: Prisma.TarifaUpdateOneWithoutUsuariosNestedInput
   rubro?: Prisma.RubroUpdateOneWithoutUsuariosNestedInput
@@ -1830,6 +2053,8 @@ export type UsuarioUncheckedUpdateWithoutCuadrillasInput = {
   longitud?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   fechaVto?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   idEstado?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  idEstadoAnterior?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  fechaCambioEstado?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   idTarifa?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   esDepartamento?: Prisma.BoolFieldUpdateOperationsInput | boolean
   idEstadoDepto?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -1856,6 +2081,8 @@ export type UsuarioUncheckedUpdateManyWithoutCuadrillasInput = {
   longitud?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   fechaVto?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   idEstado?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  idEstadoAnterior?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  fechaCambioEstado?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   idTarifa?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   esDepartamento?: Prisma.BoolFieldUpdateOperationsInput | boolean
   idEstadoDepto?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -1879,6 +2106,33 @@ export type UsuarioCreateManyEstadoInput = {
   latitud?: number | null
   longitud?: number | null
   fechaVto?: Date | string | null
+  idEstadoAnterior?: number | null
+  fechaCambioEstado?: Date | string | null
+  idTarifa?: number | null
+  esDepartamento?: boolean
+  idEstadoDepto?: number | null
+  paraCorte?: boolean
+  fechaCorte?: Date | string | null
+  completado?: boolean
+  rubroComercio?: string | null
+  idRubro?: number | null
+  nombreComercio?: string | null
+}
+
+export type UsuarioCreateManyEstadoAnteriorInput = {
+  id?: number
+  nroUsuario: string
+  nombre: string
+  domicilio?: string | null
+  ruta?: string | null
+  observaciones?: string | null
+  maps?: string | null
+  medidor?: string | null
+  latitud?: number | null
+  longitud?: number | null
+  fechaVto?: Date | string | null
+  idEstado?: number | null
+  fechaCambioEstado?: Date | string | null
   idTarifa?: number | null
   esDepartamento?: boolean
   idEstadoDepto?: number | null
@@ -1903,6 +2157,8 @@ export type UsuarioCreateManyEstadoDeptoInput = {
   longitud?: number | null
   fechaVto?: Date | string | null
   idEstado?: number | null
+  idEstadoAnterior?: number | null
+  fechaCambioEstado?: Date | string | null
   idTarifa?: number | null
   esDepartamento?: boolean
   paraCorte?: boolean
@@ -1924,6 +2180,7 @@ export type UsuarioUpdateWithoutEstadoInput = {
   latitud?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   longitud?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   fechaVto?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  fechaCambioEstado?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   esDepartamento?: Prisma.BoolFieldUpdateOperationsInput | boolean
   paraCorte?: Prisma.BoolFieldUpdateOperationsInput | boolean
   fechaCorte?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1933,6 +2190,7 @@ export type UsuarioUpdateWithoutEstadoInput = {
   imagenes?: Prisma.ImagenUpdateManyWithoutUsuarioNestedInput
   cuadrillas?: Prisma.CuadrillaUpdateManyWithoutUsuariosNestedInput
   listadoItems?: Prisma.ListadoItemUpdateManyWithoutUsuarioNestedInput
+  estadoAnterior?: Prisma.EstadoUpdateOneWithoutUsuariosAnteriorNestedInput
   estadoDepto?: Prisma.EstadoUpdateOneWithoutUsuariosDeptoNestedInput
   tarifa?: Prisma.TarifaUpdateOneWithoutUsuariosNestedInput
   rubro?: Prisma.RubroUpdateOneWithoutUsuariosNestedInput
@@ -1950,6 +2208,8 @@ export type UsuarioUncheckedUpdateWithoutEstadoInput = {
   latitud?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   longitud?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   fechaVto?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  idEstadoAnterior?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  fechaCambioEstado?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   idTarifa?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   esDepartamento?: Prisma.BoolFieldUpdateOperationsInput | boolean
   idEstadoDepto?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -1976,6 +2236,88 @@ export type UsuarioUncheckedUpdateManyWithoutEstadoInput = {
   latitud?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   longitud?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   fechaVto?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  idEstadoAnterior?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  fechaCambioEstado?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  idTarifa?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  esDepartamento?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  idEstadoDepto?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  paraCorte?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  fechaCorte?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  completado?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  rubroComercio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  idRubro?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  nombreComercio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+}
+
+export type UsuarioUpdateWithoutEstadoAnteriorInput = {
+  nroUsuario?: Prisma.StringFieldUpdateOperationsInput | string
+  nombre?: Prisma.StringFieldUpdateOperationsInput | string
+  domicilio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ruta?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  observaciones?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  maps?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  medidor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  latitud?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  longitud?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  fechaVto?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  fechaCambioEstado?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  esDepartamento?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  paraCorte?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  fechaCorte?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  completado?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  rubroComercio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nombreComercio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imagenes?: Prisma.ImagenUpdateManyWithoutUsuarioNestedInput
+  cuadrillas?: Prisma.CuadrillaUpdateManyWithoutUsuariosNestedInput
+  listadoItems?: Prisma.ListadoItemUpdateManyWithoutUsuarioNestedInput
+  estado?: Prisma.EstadoUpdateOneWithoutUsuariosNestedInput
+  estadoDepto?: Prisma.EstadoUpdateOneWithoutUsuariosDeptoNestedInput
+  tarifa?: Prisma.TarifaUpdateOneWithoutUsuariosNestedInput
+  rubro?: Prisma.RubroUpdateOneWithoutUsuariosNestedInput
+}
+
+export type UsuarioUncheckedUpdateWithoutEstadoAnteriorInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  nroUsuario?: Prisma.StringFieldUpdateOperationsInput | string
+  nombre?: Prisma.StringFieldUpdateOperationsInput | string
+  domicilio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ruta?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  observaciones?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  maps?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  medidor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  latitud?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  longitud?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  fechaVto?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  idEstado?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  fechaCambioEstado?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  idTarifa?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  esDepartamento?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  idEstadoDepto?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  paraCorte?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  fechaCorte?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  completado?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  rubroComercio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  idRubro?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  nombreComercio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imagenes?: Prisma.ImagenUncheckedUpdateManyWithoutUsuarioNestedInput
+  cuadrillas?: Prisma.CuadrillaUncheckedUpdateManyWithoutUsuariosNestedInput
+  listadoItems?: Prisma.ListadoItemUncheckedUpdateManyWithoutUsuarioNestedInput
+}
+
+export type UsuarioUncheckedUpdateManyWithoutEstadoAnteriorInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  nroUsuario?: Prisma.StringFieldUpdateOperationsInput | string
+  nombre?: Prisma.StringFieldUpdateOperationsInput | string
+  domicilio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ruta?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  observaciones?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  maps?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  medidor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  latitud?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  longitud?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  fechaVto?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  idEstado?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  fechaCambioEstado?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   idTarifa?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   esDepartamento?: Prisma.BoolFieldUpdateOperationsInput | boolean
   idEstadoDepto?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -1998,6 +2340,7 @@ export type UsuarioUpdateWithoutEstadoDeptoInput = {
   latitud?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   longitud?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   fechaVto?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  fechaCambioEstado?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   esDepartamento?: Prisma.BoolFieldUpdateOperationsInput | boolean
   paraCorte?: Prisma.BoolFieldUpdateOperationsInput | boolean
   fechaCorte?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2008,6 +2351,7 @@ export type UsuarioUpdateWithoutEstadoDeptoInput = {
   cuadrillas?: Prisma.CuadrillaUpdateManyWithoutUsuariosNestedInput
   listadoItems?: Prisma.ListadoItemUpdateManyWithoutUsuarioNestedInput
   estado?: Prisma.EstadoUpdateOneWithoutUsuariosNestedInput
+  estadoAnterior?: Prisma.EstadoUpdateOneWithoutUsuariosAnteriorNestedInput
   tarifa?: Prisma.TarifaUpdateOneWithoutUsuariosNestedInput
   rubro?: Prisma.RubroUpdateOneWithoutUsuariosNestedInput
 }
@@ -2025,6 +2369,8 @@ export type UsuarioUncheckedUpdateWithoutEstadoDeptoInput = {
   longitud?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   fechaVto?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   idEstado?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  idEstadoAnterior?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  fechaCambioEstado?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   idTarifa?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   esDepartamento?: Prisma.BoolFieldUpdateOperationsInput | boolean
   paraCorte?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -2051,6 +2397,8 @@ export type UsuarioUncheckedUpdateManyWithoutEstadoDeptoInput = {
   longitud?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   fechaVto?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   idEstado?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  idEstadoAnterior?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  fechaCambioEstado?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   idTarifa?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   esDepartamento?: Prisma.BoolFieldUpdateOperationsInput | boolean
   paraCorte?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -2074,6 +2422,8 @@ export type UsuarioCreateManyTarifaInput = {
   longitud?: number | null
   fechaVto?: Date | string | null
   idEstado?: number | null
+  idEstadoAnterior?: number | null
+  fechaCambioEstado?: Date | string | null
   esDepartamento?: boolean
   idEstadoDepto?: number | null
   paraCorte?: boolean
@@ -2095,6 +2445,7 @@ export type UsuarioUpdateWithoutTarifaInput = {
   latitud?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   longitud?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   fechaVto?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  fechaCambioEstado?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   esDepartamento?: Prisma.BoolFieldUpdateOperationsInput | boolean
   paraCorte?: Prisma.BoolFieldUpdateOperationsInput | boolean
   fechaCorte?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2105,6 +2456,7 @@ export type UsuarioUpdateWithoutTarifaInput = {
   cuadrillas?: Prisma.CuadrillaUpdateManyWithoutUsuariosNestedInput
   listadoItems?: Prisma.ListadoItemUpdateManyWithoutUsuarioNestedInput
   estado?: Prisma.EstadoUpdateOneWithoutUsuariosNestedInput
+  estadoAnterior?: Prisma.EstadoUpdateOneWithoutUsuariosAnteriorNestedInput
   estadoDepto?: Prisma.EstadoUpdateOneWithoutUsuariosDeptoNestedInput
   rubro?: Prisma.RubroUpdateOneWithoutUsuariosNestedInput
 }
@@ -2122,6 +2474,8 @@ export type UsuarioUncheckedUpdateWithoutTarifaInput = {
   longitud?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   fechaVto?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   idEstado?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  idEstadoAnterior?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  fechaCambioEstado?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   esDepartamento?: Prisma.BoolFieldUpdateOperationsInput | boolean
   idEstadoDepto?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   paraCorte?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -2148,6 +2502,8 @@ export type UsuarioUncheckedUpdateManyWithoutTarifaInput = {
   longitud?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   fechaVto?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   idEstado?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  idEstadoAnterior?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  fechaCambioEstado?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   esDepartamento?: Prisma.BoolFieldUpdateOperationsInput | boolean
   idEstadoDepto?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   paraCorte?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -2220,6 +2576,8 @@ export type UsuarioSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   longitud?: boolean
   fechaVto?: boolean
   idEstado?: boolean
+  idEstadoAnterior?: boolean
+  fechaCambioEstado?: boolean
   idTarifa?: boolean
   esDepartamento?: boolean
   idEstadoDepto?: boolean
@@ -2233,6 +2591,7 @@ export type UsuarioSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   cuadrillas?: boolean | Prisma.Usuario$cuadrillasArgs<ExtArgs>
   listadoItems?: boolean | Prisma.Usuario$listadoItemsArgs<ExtArgs>
   estado?: boolean | Prisma.Usuario$estadoArgs<ExtArgs>
+  estadoAnterior?: boolean | Prisma.Usuario$estadoAnteriorArgs<ExtArgs>
   estadoDepto?: boolean | Prisma.Usuario$estadoDeptoArgs<ExtArgs>
   tarifa?: boolean | Prisma.Usuario$tarifaArgs<ExtArgs>
   rubro?: boolean | Prisma.Usuario$rubroArgs<ExtArgs>
@@ -2252,6 +2611,8 @@ export type UsuarioSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   longitud?: boolean
   fechaVto?: boolean
   idEstado?: boolean
+  idEstadoAnterior?: boolean
+  fechaCambioEstado?: boolean
   idTarifa?: boolean
   esDepartamento?: boolean
   idEstadoDepto?: boolean
@@ -2262,6 +2623,7 @@ export type UsuarioSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   idRubro?: boolean
   nombreComercio?: boolean
   estado?: boolean | Prisma.Usuario$estadoArgs<ExtArgs>
+  estadoAnterior?: boolean | Prisma.Usuario$estadoAnteriorArgs<ExtArgs>
   estadoDepto?: boolean | Prisma.Usuario$estadoDeptoArgs<ExtArgs>
   tarifa?: boolean | Prisma.Usuario$tarifaArgs<ExtArgs>
   rubro?: boolean | Prisma.Usuario$rubroArgs<ExtArgs>
@@ -2280,6 +2642,8 @@ export type UsuarioSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   longitud?: boolean
   fechaVto?: boolean
   idEstado?: boolean
+  idEstadoAnterior?: boolean
+  fechaCambioEstado?: boolean
   idTarifa?: boolean
   esDepartamento?: boolean
   idEstadoDepto?: boolean
@@ -2290,6 +2654,7 @@ export type UsuarioSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   idRubro?: boolean
   nombreComercio?: boolean
   estado?: boolean | Prisma.Usuario$estadoArgs<ExtArgs>
+  estadoAnterior?: boolean | Prisma.Usuario$estadoAnteriorArgs<ExtArgs>
   estadoDepto?: boolean | Prisma.Usuario$estadoDeptoArgs<ExtArgs>
   tarifa?: boolean | Prisma.Usuario$tarifaArgs<ExtArgs>
   rubro?: boolean | Prisma.Usuario$rubroArgs<ExtArgs>
@@ -2308,6 +2673,8 @@ export type UsuarioSelectScalar = {
   longitud?: boolean
   fechaVto?: boolean
   idEstado?: boolean
+  idEstadoAnterior?: boolean
+  fechaCambioEstado?: boolean
   idTarifa?: boolean
   esDepartamento?: boolean
   idEstadoDepto?: boolean
@@ -2319,12 +2686,13 @@ export type UsuarioSelectScalar = {
   nombreComercio?: boolean
 }
 
-export type UsuarioOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "nroUsuario" | "nombre" | "domicilio" | "ruta" | "observaciones" | "maps" | "medidor" | "latitud" | "longitud" | "fechaVto" | "idEstado" | "idTarifa" | "esDepartamento" | "idEstadoDepto" | "paraCorte" | "fechaCorte" | "completado" | "rubroComercio" | "idRubro" | "nombreComercio", ExtArgs["result"]["usuario"]>
+export type UsuarioOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "nroUsuario" | "nombre" | "domicilio" | "ruta" | "observaciones" | "maps" | "medidor" | "latitud" | "longitud" | "fechaVto" | "idEstado" | "idEstadoAnterior" | "fechaCambioEstado" | "idTarifa" | "esDepartamento" | "idEstadoDepto" | "paraCorte" | "fechaCorte" | "completado" | "rubroComercio" | "idRubro" | "nombreComercio", ExtArgs["result"]["usuario"]>
 export type UsuarioInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   imagenes?: boolean | Prisma.Usuario$imagenesArgs<ExtArgs>
   cuadrillas?: boolean | Prisma.Usuario$cuadrillasArgs<ExtArgs>
   listadoItems?: boolean | Prisma.Usuario$listadoItemsArgs<ExtArgs>
   estado?: boolean | Prisma.Usuario$estadoArgs<ExtArgs>
+  estadoAnterior?: boolean | Prisma.Usuario$estadoAnteriorArgs<ExtArgs>
   estadoDepto?: boolean | Prisma.Usuario$estadoDeptoArgs<ExtArgs>
   tarifa?: boolean | Prisma.Usuario$tarifaArgs<ExtArgs>
   rubro?: boolean | Prisma.Usuario$rubroArgs<ExtArgs>
@@ -2332,12 +2700,14 @@ export type UsuarioInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs
 }
 export type UsuarioIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   estado?: boolean | Prisma.Usuario$estadoArgs<ExtArgs>
+  estadoAnterior?: boolean | Prisma.Usuario$estadoAnteriorArgs<ExtArgs>
   estadoDepto?: boolean | Prisma.Usuario$estadoDeptoArgs<ExtArgs>
   tarifa?: boolean | Prisma.Usuario$tarifaArgs<ExtArgs>
   rubro?: boolean | Prisma.Usuario$rubroArgs<ExtArgs>
 }
 export type UsuarioIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   estado?: boolean | Prisma.Usuario$estadoArgs<ExtArgs>
+  estadoAnterior?: boolean | Prisma.Usuario$estadoAnteriorArgs<ExtArgs>
   estadoDepto?: boolean | Prisma.Usuario$estadoDeptoArgs<ExtArgs>
   tarifa?: boolean | Prisma.Usuario$tarifaArgs<ExtArgs>
   rubro?: boolean | Prisma.Usuario$rubroArgs<ExtArgs>
@@ -2350,6 +2720,7 @@ export type $UsuarioPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     cuadrillas: Prisma.$CuadrillaPayload<ExtArgs>[]
     listadoItems: Prisma.$ListadoItemPayload<ExtArgs>[]
     estado: Prisma.$EstadoPayload<ExtArgs> | null
+    estadoAnterior: Prisma.$EstadoPayload<ExtArgs> | null
     estadoDepto: Prisma.$EstadoPayload<ExtArgs> | null
     tarifa: Prisma.$TarifaPayload<ExtArgs> | null
     rubro: Prisma.$RubroPayload<ExtArgs> | null
@@ -2367,6 +2738,8 @@ export type $UsuarioPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     longitud: number | null
     fechaVto: Date | null
     idEstado: number | null
+    idEstadoAnterior: number | null
+    fechaCambioEstado: Date | null
     idTarifa: number | null
     esDepartamento: boolean
     idEstadoDepto: number | null
@@ -2774,6 +3147,7 @@ export interface Prisma__UsuarioClient<T, Null = never, ExtArgs extends runtime.
   cuadrillas<T extends Prisma.Usuario$cuadrillasArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Usuario$cuadrillasArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CuadrillaPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   listadoItems<T extends Prisma.Usuario$listadoItemsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Usuario$listadoItemsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ListadoItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   estado<T extends Prisma.Usuario$estadoArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Usuario$estadoArgs<ExtArgs>>): Prisma.Prisma__EstadoClient<runtime.Types.Result.GetResult<Prisma.$EstadoPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  estadoAnterior<T extends Prisma.Usuario$estadoAnteriorArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Usuario$estadoAnteriorArgs<ExtArgs>>): Prisma.Prisma__EstadoClient<runtime.Types.Result.GetResult<Prisma.$EstadoPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   estadoDepto<T extends Prisma.Usuario$estadoDeptoArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Usuario$estadoDeptoArgs<ExtArgs>>): Prisma.Prisma__EstadoClient<runtime.Types.Result.GetResult<Prisma.$EstadoPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   tarifa<T extends Prisma.Usuario$tarifaArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Usuario$tarifaArgs<ExtArgs>>): Prisma.Prisma__TarifaClient<runtime.Types.Result.GetResult<Prisma.$TarifaPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   rubro<T extends Prisma.Usuario$rubroArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Usuario$rubroArgs<ExtArgs>>): Prisma.Prisma__RubroClient<runtime.Types.Result.GetResult<Prisma.$RubroPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
@@ -2818,6 +3192,8 @@ export interface UsuarioFieldRefs {
   readonly longitud: Prisma.FieldRef<"Usuario", 'Float'>
   readonly fechaVto: Prisma.FieldRef<"Usuario", 'DateTime'>
   readonly idEstado: Prisma.FieldRef<"Usuario", 'Int'>
+  readonly idEstadoAnterior: Prisma.FieldRef<"Usuario", 'Int'>
+  readonly fechaCambioEstado: Prisma.FieldRef<"Usuario", 'DateTime'>
   readonly idTarifa: Prisma.FieldRef<"Usuario", 'Int'>
   readonly esDepartamento: Prisma.FieldRef<"Usuario", 'Boolean'>
   readonly idEstadoDepto: Prisma.FieldRef<"Usuario", 'Int'>
@@ -3303,6 +3679,25 @@ export type Usuario$listadoItemsArgs<ExtArgs extends runtime.Types.Extensions.In
  * Usuario.estado
  */
 export type Usuario$estadoArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Estado
+   */
+  select?: Prisma.EstadoSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Estado
+   */
+  omit?: Prisma.EstadoOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.EstadoInclude<ExtArgs> | null
+  where?: Prisma.EstadoWhereInput
+}
+
+/**
+ * Usuario.estadoAnterior
+ */
+export type Usuario$estadoAnteriorArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   /**
    * Select specific fields to fetch from the Estado
    */

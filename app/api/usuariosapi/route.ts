@@ -74,6 +74,7 @@ export async function GET(req: NextRequest) {
         cuadrillas: true,
         tarifa: true,
         estado: true,
+        estadoAnterior: true,
         estadoDepto: true,
         rubro: true,
         imagenes: true,

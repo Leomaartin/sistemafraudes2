@@ -53,6 +53,10 @@ export default function PopupEdit({
   // Estado para ¿Es departamento?
   const [esDepartamento, setEsDepartamento] = useState(false);
   const [idEstadoDepto, setIdEstadoDepto] = useState<number | null>(null);
+  const [estadoAnteriorInfo, setEstadoAnteriorInfo] = useState<{
+    nombre: string;
+    fecha?: string | null;
+  } | null>(null);
 
   // Múltiples observaciones con fecha
   const [observacionesList, setObservacionesList] = useState<ObservacionItem[]>([]);
@@ -278,6 +282,22 @@ export default function PopupEdit({
         : (userData.estado?.id && !IDS_DEPARTAMENTO.includes(Number(userData.estado.id)))
         ? String(userData.estado.id)
         : "";
+
+      if (userData.estadoAnterior?.nombre) {
+        let fechaFmt: string | null = null;
+        if (userData.fechaCambioEstado) {
+          const d = new Date(userData.fechaCambioEstado);
+          if (!isNaN(d.getTime())) {
+            fechaFmt = `${String(d.getDate()).padStart(2, "0")}/${String(d.getMonth() + 1).padStart(2, "0")}/${d.getFullYear()}`;
+          }
+        }
+        setEstadoAnteriorInfo({
+          nombre: userData.estadoAnterior.nombre,
+          fecha: fechaFmt,
+        });
+      } else {
+        setEstadoAnteriorInfo(null);
+      }
 
       // Parsear observaciones existentes
       const parsedObs = parsearObservaciones(userData.observaciones);
@@ -703,6 +723,32 @@ export default function PopupEdit({
                   </option>
                 ))}
               </select>
+              {estadoAnteriorInfo && (
+                <div
+                  style={{
+                    marginTop: "6px",
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: "6px",
+                    fontSize: "12px",
+                    fontWeight: 700,
+                    color: "#475569",
+                    background: "#f1f5f9",
+                    border: "1px dashed #94a3b8",
+                    padding: "4px 10px",
+                    borderRadius: "8px",
+                    width: "fit-content",
+                  }}
+                >
+                  <span>↺ Estado anterior:</span>
+                  <strong style={{ color: "#0f172a" }}>{estadoAnteriorInfo.nombre}</strong>
+                  {estadoAnteriorInfo.fecha && (
+                    <span style={{ color: "#64748b", fontWeight: 600 }}>
+                      ({estadoAnteriorInfo.fecha})
+                    </span>
+                  )}
+                </div>
+              )}
             </div>
 
             <div className="input-group">

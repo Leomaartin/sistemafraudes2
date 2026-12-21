@@ -193,6 +193,7 @@ export type EstadoWhereInput = {
   id?: Prisma.IntFilter<"Estado"> | number
   nombre?: Prisma.StringFilter<"Estado"> | string
   usuarios?: Prisma.UsuarioListRelationFilter
+  usuariosAnterior?: Prisma.UsuarioListRelationFilter
   usuariosDepto?: Prisma.UsuarioListRelationFilter
 }
 
@@ -200,6 +201,7 @@ export type EstadoOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   nombre?: Prisma.SortOrder
   usuarios?: Prisma.UsuarioOrderByRelationAggregateInput
+  usuariosAnterior?: Prisma.UsuarioOrderByRelationAggregateInput
   usuariosDepto?: Prisma.UsuarioOrderByRelationAggregateInput
 }
 
@@ -210,6 +212,7 @@ export type EstadoWhereUniqueInput = Prisma.AtLeast<{
   NOT?: Prisma.EstadoWhereInput | Prisma.EstadoWhereInput[]
   nombre?: Prisma.StringFilter<"Estado"> | string
   usuarios?: Prisma.UsuarioListRelationFilter
+  usuariosAnterior?: Prisma.UsuarioListRelationFilter
   usuariosDepto?: Prisma.UsuarioListRelationFilter
 }, "id">
 
@@ -234,6 +237,7 @@ export type EstadoScalarWhereWithAggregatesInput = {
 export type EstadoCreateInput = {
   nombre: string
   usuarios?: Prisma.UsuarioCreateNestedManyWithoutEstadoInput
+  usuariosAnterior?: Prisma.UsuarioCreateNestedManyWithoutEstadoAnteriorInput
   usuariosDepto?: Prisma.UsuarioCreateNestedManyWithoutEstadoDeptoInput
 }
 
@@ -241,12 +245,14 @@ export type EstadoUncheckedCreateInput = {
   id?: number
   nombre: string
   usuarios?: Prisma.UsuarioUncheckedCreateNestedManyWithoutEstadoInput
+  usuariosAnterior?: Prisma.UsuarioUncheckedCreateNestedManyWithoutEstadoAnteriorInput
   usuariosDepto?: Prisma.UsuarioUncheckedCreateNestedManyWithoutEstadoDeptoInput
 }
 
 export type EstadoUpdateInput = {
   nombre?: Prisma.StringFieldUpdateOperationsInput | string
   usuarios?: Prisma.UsuarioUpdateManyWithoutEstadoNestedInput
+  usuariosAnterior?: Prisma.UsuarioUpdateManyWithoutEstadoAnteriorNestedInput
   usuariosDepto?: Prisma.UsuarioUpdateManyWithoutEstadoDeptoNestedInput
 }
 
@@ -254,6 +260,7 @@ export type EstadoUncheckedUpdateInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   nombre?: Prisma.StringFieldUpdateOperationsInput | string
   usuarios?: Prisma.UsuarioUncheckedUpdateManyWithoutEstadoNestedInput
+  usuariosAnterior?: Prisma.UsuarioUncheckedUpdateManyWithoutEstadoAnteriorNestedInput
   usuariosDepto?: Prisma.UsuarioUncheckedUpdateManyWithoutEstadoDeptoNestedInput
 }
 
@@ -305,6 +312,12 @@ export type EstadoCreateNestedOneWithoutUsuariosInput = {
   connect?: Prisma.EstadoWhereUniqueInput
 }
 
+export type EstadoCreateNestedOneWithoutUsuariosAnteriorInput = {
+  create?: Prisma.XOR<Prisma.EstadoCreateWithoutUsuariosAnteriorInput, Prisma.EstadoUncheckedCreateWithoutUsuariosAnteriorInput>
+  connectOrCreate?: Prisma.EstadoCreateOrConnectWithoutUsuariosAnteriorInput
+  connect?: Prisma.EstadoWhereUniqueInput
+}
+
 export type EstadoCreateNestedOneWithoutUsuariosDeptoInput = {
   create?: Prisma.XOR<Prisma.EstadoCreateWithoutUsuariosDeptoInput, Prisma.EstadoUncheckedCreateWithoutUsuariosDeptoInput>
   connectOrCreate?: Prisma.EstadoCreateOrConnectWithoutUsuariosDeptoInput
@@ -321,6 +334,16 @@ export type EstadoUpdateOneWithoutUsuariosNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.EstadoUpdateToOneWithWhereWithoutUsuariosInput, Prisma.EstadoUpdateWithoutUsuariosInput>, Prisma.EstadoUncheckedUpdateWithoutUsuariosInput>
 }
 
+export type EstadoUpdateOneWithoutUsuariosAnteriorNestedInput = {
+  create?: Prisma.XOR<Prisma.EstadoCreateWithoutUsuariosAnteriorInput, Prisma.EstadoUncheckedCreateWithoutUsuariosAnteriorInput>
+  connectOrCreate?: Prisma.EstadoCreateOrConnectWithoutUsuariosAnteriorInput
+  upsert?: Prisma.EstadoUpsertWithoutUsuariosAnteriorInput
+  disconnect?: Prisma.EstadoWhereInput | boolean
+  delete?: Prisma.EstadoWhereInput | boolean
+  connect?: Prisma.EstadoWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.EstadoUpdateToOneWithWhereWithoutUsuariosAnteriorInput, Prisma.EstadoUpdateWithoutUsuariosAnteriorInput>, Prisma.EstadoUncheckedUpdateWithoutUsuariosAnteriorInput>
+}
+
 export type EstadoUpdateOneWithoutUsuariosDeptoNestedInput = {
   create?: Prisma.XOR<Prisma.EstadoCreateWithoutUsuariosDeptoInput, Prisma.EstadoUncheckedCreateWithoutUsuariosDeptoInput>
   connectOrCreate?: Prisma.EstadoCreateOrConnectWithoutUsuariosDeptoInput
@@ -333,12 +356,14 @@ export type EstadoUpdateOneWithoutUsuariosDeptoNestedInput = {
 
 export type EstadoCreateWithoutUsuariosInput = {
   nombre: string
+  usuariosAnterior?: Prisma.UsuarioCreateNestedManyWithoutEstadoAnteriorInput
   usuariosDepto?: Prisma.UsuarioCreateNestedManyWithoutEstadoDeptoInput
 }
 
 export type EstadoUncheckedCreateWithoutUsuariosInput = {
   id?: number
   nombre: string
+  usuariosAnterior?: Prisma.UsuarioUncheckedCreateNestedManyWithoutEstadoAnteriorInput
   usuariosDepto?: Prisma.UsuarioUncheckedCreateNestedManyWithoutEstadoDeptoInput
 }
 
@@ -347,15 +372,35 @@ export type EstadoCreateOrConnectWithoutUsuariosInput = {
   create: Prisma.XOR<Prisma.EstadoCreateWithoutUsuariosInput, Prisma.EstadoUncheckedCreateWithoutUsuariosInput>
 }
 
+export type EstadoCreateWithoutUsuariosAnteriorInput = {
+  nombre: string
+  usuarios?: Prisma.UsuarioCreateNestedManyWithoutEstadoInput
+  usuariosDepto?: Prisma.UsuarioCreateNestedManyWithoutEstadoDeptoInput
+}
+
+export type EstadoUncheckedCreateWithoutUsuariosAnteriorInput = {
+  id?: number
+  nombre: string
+  usuarios?: Prisma.UsuarioUncheckedCreateNestedManyWithoutEstadoInput
+  usuariosDepto?: Prisma.UsuarioUncheckedCreateNestedManyWithoutEstadoDeptoInput
+}
+
+export type EstadoCreateOrConnectWithoutUsuariosAnteriorInput = {
+  where: Prisma.EstadoWhereUniqueInput
+  create: Prisma.XOR<Prisma.EstadoCreateWithoutUsuariosAnteriorInput, Prisma.EstadoUncheckedCreateWithoutUsuariosAnteriorInput>
+}
+
 export type EstadoCreateWithoutUsuariosDeptoInput = {
   nombre: string
   usuarios?: Prisma.UsuarioCreateNestedManyWithoutEstadoInput
+  usuariosAnterior?: Prisma.UsuarioCreateNestedManyWithoutEstadoAnteriorInput
 }
 
 export type EstadoUncheckedCreateWithoutUsuariosDeptoInput = {
   id?: number
   nombre: string
   usuarios?: Prisma.UsuarioUncheckedCreateNestedManyWithoutEstadoInput
+  usuariosAnterior?: Prisma.UsuarioUncheckedCreateNestedManyWithoutEstadoAnteriorInput
 }
 
 export type EstadoCreateOrConnectWithoutUsuariosDeptoInput = {
@@ -376,12 +421,38 @@ export type EstadoUpdateToOneWithWhereWithoutUsuariosInput = {
 
 export type EstadoUpdateWithoutUsuariosInput = {
   nombre?: Prisma.StringFieldUpdateOperationsInput | string
+  usuariosAnterior?: Prisma.UsuarioUpdateManyWithoutEstadoAnteriorNestedInput
   usuariosDepto?: Prisma.UsuarioUpdateManyWithoutEstadoDeptoNestedInput
 }
 
 export type EstadoUncheckedUpdateWithoutUsuariosInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   nombre?: Prisma.StringFieldUpdateOperationsInput | string
+  usuariosAnterior?: Prisma.UsuarioUncheckedUpdateManyWithoutEstadoAnteriorNestedInput
+  usuariosDepto?: Prisma.UsuarioUncheckedUpdateManyWithoutEstadoDeptoNestedInput
+}
+
+export type EstadoUpsertWithoutUsuariosAnteriorInput = {
+  update: Prisma.XOR<Prisma.EstadoUpdateWithoutUsuariosAnteriorInput, Prisma.EstadoUncheckedUpdateWithoutUsuariosAnteriorInput>
+  create: Prisma.XOR<Prisma.EstadoCreateWithoutUsuariosAnteriorInput, Prisma.EstadoUncheckedCreateWithoutUsuariosAnteriorInput>
+  where?: Prisma.EstadoWhereInput
+}
+
+export type EstadoUpdateToOneWithWhereWithoutUsuariosAnteriorInput = {
+  where?: Prisma.EstadoWhereInput
+  data: Prisma.XOR<Prisma.EstadoUpdateWithoutUsuariosAnteriorInput, Prisma.EstadoUncheckedUpdateWithoutUsuariosAnteriorInput>
+}
+
+export type EstadoUpdateWithoutUsuariosAnteriorInput = {
+  nombre?: Prisma.StringFieldUpdateOperationsInput | string
+  usuarios?: Prisma.UsuarioUpdateManyWithoutEstadoNestedInput
+  usuariosDepto?: Prisma.UsuarioUpdateManyWithoutEstadoDeptoNestedInput
+}
+
+export type EstadoUncheckedUpdateWithoutUsuariosAnteriorInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  nombre?: Prisma.StringFieldUpdateOperationsInput | string
+  usuarios?: Prisma.UsuarioUncheckedUpdateManyWithoutEstadoNestedInput
   usuariosDepto?: Prisma.UsuarioUncheckedUpdateManyWithoutEstadoDeptoNestedInput
 }
 
@@ -399,12 +470,14 @@ export type EstadoUpdateToOneWithWhereWithoutUsuariosDeptoInput = {
 export type EstadoUpdateWithoutUsuariosDeptoInput = {
   nombre?: Prisma.StringFieldUpdateOperationsInput | string
   usuarios?: Prisma.UsuarioUpdateManyWithoutEstadoNestedInput
+  usuariosAnterior?: Prisma.UsuarioUpdateManyWithoutEstadoAnteriorNestedInput
 }
 
 export type EstadoUncheckedUpdateWithoutUsuariosDeptoInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   nombre?: Prisma.StringFieldUpdateOperationsInput | string
   usuarios?: Prisma.UsuarioUncheckedUpdateManyWithoutEstadoNestedInput
+  usuariosAnterior?: Prisma.UsuarioUncheckedUpdateManyWithoutEstadoAnteriorNestedInput
 }
 
 
@@ -414,11 +487,13 @@ export type EstadoUncheckedUpdateWithoutUsuariosDeptoInput = {
 
 export type EstadoCountOutputType = {
   usuarios: number
+  usuariosAnterior: number
   usuariosDepto: number
 }
 
 export type EstadoCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   usuarios?: boolean | EstadoCountOutputTypeCountUsuariosArgs
+  usuariosAnterior?: boolean | EstadoCountOutputTypeCountUsuariosAnteriorArgs
   usuariosDepto?: boolean | EstadoCountOutputTypeCountUsuariosDeptoArgs
 }
 
@@ -442,6 +517,13 @@ export type EstadoCountOutputTypeCountUsuariosArgs<ExtArgs extends runtime.Types
 /**
  * EstadoCountOutputType without action
  */
+export type EstadoCountOutputTypeCountUsuariosAnteriorArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.UsuarioWhereInput
+}
+
+/**
+ * EstadoCountOutputType without action
+ */
 export type EstadoCountOutputTypeCountUsuariosDeptoArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.UsuarioWhereInput
 }
@@ -451,6 +533,7 @@ export type EstadoSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   id?: boolean
   nombre?: boolean
   usuarios?: boolean | Prisma.Estado$usuariosArgs<ExtArgs>
+  usuariosAnterior?: boolean | Prisma.Estado$usuariosAnteriorArgs<ExtArgs>
   usuariosDepto?: boolean | Prisma.Estado$usuariosDeptoArgs<ExtArgs>
   _count?: boolean | Prisma.EstadoCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["estado"]>
@@ -473,6 +556,7 @@ export type EstadoSelectScalar = {
 export type EstadoOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "nombre", ExtArgs["result"]["estado"]>
 export type EstadoInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   usuarios?: boolean | Prisma.Estado$usuariosArgs<ExtArgs>
+  usuariosAnterior?: boolean | Prisma.Estado$usuariosAnteriorArgs<ExtArgs>
   usuariosDepto?: boolean | Prisma.Estado$usuariosDeptoArgs<ExtArgs>
   _count?: boolean | Prisma.EstadoCountOutputTypeDefaultArgs<ExtArgs>
 }
@@ -483,6 +567,7 @@ export type $EstadoPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
   name: "Estado"
   objects: {
     usuarios: Prisma.$UsuarioPayload<ExtArgs>[]
+    usuariosAnterior: Prisma.$UsuarioPayload<ExtArgs>[]
     usuariosDepto: Prisma.$UsuarioPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
@@ -883,6 +968,7 @@ readonly fields: EstadoFieldRefs;
 export interface Prisma__EstadoClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   usuarios<T extends Prisma.Estado$usuariosArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Estado$usuariosArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$UsuarioPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  usuariosAnterior<T extends Prisma.Estado$usuariosAnteriorArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Estado$usuariosAnteriorArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$UsuarioPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   usuariosDepto<T extends Prisma.Estado$usuariosDeptoArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Estado$usuariosDeptoArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$UsuarioPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -1311,6 +1397,30 @@ export type EstadoDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.Intern
  * Estado.usuarios
  */
 export type Estado$usuariosArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Usuario
+   */
+  select?: Prisma.UsuarioSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Usuario
+   */
+  omit?: Prisma.UsuarioOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.UsuarioInclude<ExtArgs> | null
+  where?: Prisma.UsuarioWhereInput
+  orderBy?: Prisma.UsuarioOrderByWithRelationInput | Prisma.UsuarioOrderByWithRelationInput[]
+  cursor?: Prisma.UsuarioWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.UsuarioScalarFieldEnum | Prisma.UsuarioScalarFieldEnum[]
+}
+
+/**
+ * Estado.usuariosAnterior
+ */
+export type Estado$usuariosAnteriorArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   /**
    * Select specific fields to fetch from the Usuario
    */

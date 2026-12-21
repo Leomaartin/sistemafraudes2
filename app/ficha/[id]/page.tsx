@@ -78,6 +78,7 @@ export default async function FichaUsuarioPage({ params, searchParams }: PagePro
         orderBy: { id: "desc" },
       },
       estado: true,
+      estadoAnterior: true,
       estadoDepto: true,
       tarifa: true,
       imagenes: {
@@ -214,6 +215,12 @@ export default async function FichaUsuarioPage({ params, searchParams }: PagePro
     maps: usuario.maps,
     observaciones: usuario.observaciones,
     estado: usuario.estado ? { id: usuario.estado.id, nombre: usuario.estado.nombre } : null,
+    estadoAnterior: usuario.estadoAnterior
+      ? { id: usuario.estadoAnterior.id, nombre: usuario.estadoAnterior.nombre }
+      : null,
+    fechaCambioEstadoFormatted: usuario.fechaCambioEstado
+      ? `${String(usuario.fechaCambioEstado.getDate()).padStart(2, "0")}/${String(usuario.fechaCambioEstado.getMonth() + 1).padStart(2, "0")}/${usuario.fechaCambioEstado.getFullYear()}`
+      : undefined,
     estadoDepto: usuario.estadoDepto ? { id: usuario.estadoDepto.id, nombre: usuario.estadoDepto.nombre } : null,
     tarifa: usuario.tarifa ? { id: usuario.tarifa.id, nombre: usuario.tarifa.nombre } : null,
     esDepartamento: usuario.esDepartamento,

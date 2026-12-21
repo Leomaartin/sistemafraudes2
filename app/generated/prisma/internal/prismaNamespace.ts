@@ -1143,6 +1143,8 @@ export const UsuarioScalarFieldEnum = {
   longitud: 'longitud',
   fechaVto: 'fechaVto',
   idEstado: 'idEstado',
+  idEstadoAnterior: 'idEstadoAnterior',
+  fechaCambioEstado: 'fechaCambioEstado',
   idTarifa: 'idTarifa',
   esDepartamento: 'esDepartamento',
   idEstadoDepto: 'idEstadoDepto',

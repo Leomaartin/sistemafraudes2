@@ -30,6 +30,7 @@ export async function DELETE(req: NextRequest) {
             include: {
                 cuadrillas: true,
                 estado: true,
+                estadoAnterior: true,
                 estadoDepto: true,
                 tarifa: true,
                 rubro: true,
@@ -71,6 +72,7 @@ export async function GET(req: NextRequest) {
                     },
                 },
                 estado: true,
+                estadoAnterior: true,
                 estadoDepto: true,
                 tarifa: true,
                 rubro: true,
@@ -229,6 +231,7 @@ export async function POST(req: NextRequest) {
             include: {
                 cuadrillas: true,
                 estado: true,
+                estadoAnterior: true,
                 estadoDepto: true,
                 tarifa: true,
                 rubro: true,
@@ -385,6 +388,24 @@ export async function PUT(req: NextRequest) {
             }
         }
 
+        // Si cambió el estado, guardar automáticamente el estado anterior y la fecha de cambio
+        let idEstadoAnteriorUpdate: number | undefined = undefined;
+        let fechaCambioEstadoUpdate: Date | undefined = undefined;
+        if (idEstado !== undefined) {
+            const usuarioPrevio = await prisma.usuario.findUnique({
+                where: { id },
+                select: { idEstado: true },
+            });
+            if (
+                usuarioPrevio &&
+                usuarioPrevio.idEstado !== null &&
+                usuarioPrevio.idEstado !== idEstado
+            ) {
+                idEstadoAnteriorUpdate = usuarioPrevio.idEstado;
+                fechaCambioEstadoUpdate = new Date();
+            }
+        }
+
         const usuario = await prisma.usuario.update({
             where: { id },
             data: {
@@ -400,6 +421,8 @@ export async function PUT(req: NextRequest) {
                 fechaVto: body.fechaVto !== undefined ? (body.fechaVto ? new Date(body.fechaVto) : null) : undefined,
                 cuadrillas: cuadrillaConnectSet,
                 idEstado,
+                idEstadoAnterior: idEstadoAnteriorUpdate,
+                fechaCambioEstado: fechaCambioEstadoUpdate,
                 idTarifa,
                 esDepartamento,
                 idEstadoDepto,
@@ -416,6 +439,7 @@ export async function PUT(req: NextRequest) {
             include: {
                 cuadrillas: true,
                 estado: true,
+                estadoAnterior: true,
                 estadoDepto: true,
                 tarifa: true,
                 rubro: true,
