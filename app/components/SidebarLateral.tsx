@@ -98,27 +98,34 @@ export default function SidebarLateral() {
   const isLoginPage = pathname === "/login" || pathname === "/Login";
   const isFichaPage = pathname.startsWith("/ficha");
 
-  // Cargar sesión del usuario autenticado
+  // Cargar sesión del usuario autenticado (sin caché y al navegar)
   useEffect(() => {
-    if (isLoginPage) {
+    if (isLoginPage || isFichaPage) {
       setLoading(false);
       return;
     }
-    fetch("/api/auth/me")
+    let active = true;
+    fetch("/api/auth/me", { cache: "no-store", credentials: "same-origin" })
       .then((res) => {
         if (res.ok) return res.json();
         return null;
       })
       .then((data) => {
+        if (!active) return;
         if (data?.authenticated && data?.user) {
           setUser(data.user);
+        } else {
+          setUser(null);
         }
       })
       .catch(() => {})
       .finally(() => {
-        setLoading(false);
+        if (active) setLoading(false);
       });
-  }, [isLoginPage]);
+    return () => {
+      active = false;
+    };
+  }, [pathname, isLoginPage, isFichaPage]);
 
   // Cerrar el sidebar con la tecla Escape
   useEffect(() => {
