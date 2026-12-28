@@ -204,8 +204,7 @@ export default function AdministracionMaterialesPage() {
   const stats = useMemo(() => {
     const total = materiales.length;
     const sinStock = materiales.filter((m) => m.cantidad <= 0).length;
-    const stockBajo = materiales.filter((m) => m.cantidad > 0 && m.cantidad <= 5).length;
-    return { total, sinStock, stockBajo };
+    return { total, sinStock };
   }, [materiales]);
 
   // Filtrado y resumen de usos mensuales
@@ -490,7 +489,7 @@ export default function AdministracionMaterialesPage() {
 
           {/* ================= SUBSECCIÓN 1: STOCK + GESTIÓN (TARJETAS O TABLA) ================= */}
           {tab === "stock" && (
-            <>
+            <div key="tab-stock" className="mat-tab-panel">
               <div className="mat-toolbar">
                 <div className="mat-search-wrap">
                   <span className="mat-search-icon">
@@ -511,9 +510,6 @@ export default function AdministracionMaterialesPage() {
                 <div style={{ display: "flex", alignItems: "center", gap: "10px", flexWrap: "wrap" }}>
                   <div className="mat-stats-pills">
                     <span className="mat-stat-pill">Total: {stats.total}</span>
-                    {stats.stockBajo > 0 && (
-                      <span className="mat-stat-pill warn">Stock bajo: {stats.stockBajo}</span>
-                    )}
                     {stats.sinStock > 0 && (
                       <span className="mat-stat-pill danger">Sin stock: {stats.sinStock}</span>
                     )}
@@ -575,10 +571,9 @@ export default function AdministracionMaterialesPage() {
                 </div>
               ) : modoVista === "tarjetas" ? (
                 /* VISTA TARJETAS ESTILO TIENDA */
-                <div className="mat-store-grid">
+                <div key="vista-tarjetas" className="mat-store-grid mat-view-panel">
                   {materialesFiltrados.map((m) => {
-                    const estadoStock =
-                      m.cantidad <= 0 ? "out" : m.cantidad <= 5 ? "low" : "ok";
+                    const estadoStock = m.cantidad <= 0 ? "out" : "ok";
                     return (
                       <article key={m.id} className="mat-product-card">
                         <div className="mat-product-img-box">
@@ -596,11 +591,7 @@ export default function AdministracionMaterialesPage() {
                             </div>
                           )}
                           <span className={`mat-stock-badge ${estadoStock}`}>
-                            {estadoStock === "out"
-                              ? "Sin stock"
-                              : estadoStock === "low"
-                                ? "Stock bajo"
-                                : "Disponible"}
+                            {estadoStock === "out" ? "Sin stock" : "Disponible"}
                           </span>
                         </div>
 
@@ -657,7 +648,7 @@ export default function AdministracionMaterialesPage() {
                 </div>
               ) : (
                 /* VISTA TABLA CRUD */
-                <div className="mat-table-wrap">
+                <div key="vista-tabla" className="mat-table-wrap mat-view-panel">
                   <table className="mat-table">
                     <thead>
                       <tr>
@@ -691,18 +682,8 @@ export default function AdministracionMaterialesPage() {
                                 fontWeight: 800,
                                 padding: "4px 10px",
                                 borderRadius: "999px",
-                                background:
-                                  m.cantidad <= 0
-                                    ? "#fee2e2"
-                                    : m.cantidad <= 5
-                                      ? "#fef3c7"
-                                      : "#dcfce7",
-                                color:
-                                  m.cantidad <= 0
-                                    ? "#991b1b"
-                                    : m.cantidad <= 5
-                                      ? "#92400e"
-                                      : "#166534",
+                                background: m.cantidad <= 0 ? "#fee2e2" : "#dcfce7",
+                                color: m.cantidad <= 0 ? "#991b1b" : "#166534",
                                 whiteSpace: "nowrap",
                               }}
                             >
@@ -749,12 +730,12 @@ export default function AdministracionMaterialesPage() {
                   </table>
                 </div>
               )}
-            </>
+            </div>
           )}
 
           {/* ================= SUBSECCIÓN 2: DESCONTAR MATERIAL EN USUARIO ================= */}
           {tab === "movimientos" && (
-            <div className="mat-mov-layout">
+            <div key="tab-movimientos" className="mat-mov-layout mat-tab-panel">
               <form className="mat-form-card" onSubmit={handleRegistrarMovimiento}>
                 <h2 className="mat-form-title">Registrar material usado en usuario</h2>
                 <p style={{ margin: 0, fontSize: "13px", color: "#64748b" }}>
@@ -956,7 +937,7 @@ export default function AdministracionMaterialesPage() {
 
           {/* ================= SUBSECCIÓN 3: USOS MENSUALES ================= */}
           {tab === "mensual" && (
-            <div style={{ display: "flex", flexDirection: "column", gap: "18px" }}>
+            <div key="tab-mensual" className="mat-tab-panel" style={{ display: "flex", flexDirection: "column", gap: "18px" }}>
               {/* Selector de mes y buscador */}
               <div className="mat-monthly-header">
                 <div className="mat-month-nav">
