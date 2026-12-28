@@ -84,6 +84,18 @@ export async function GET(req: NextRequest) {
             estadoNuevo: true,
           },
         },
+        materialesUsados: {
+          orderBy: { fecha: "desc" },
+          include: {
+            material: {
+              select: {
+                id: true,
+                nombre: true,
+                unidad: true,
+              },
+            },
+          },
+        },
       },
     });
     return NextResponse.json(usuarios);

@@ -406,7 +406,9 @@ export const ModelName = {
   UsuarioSistema: 'UsuarioSistema',
   Imagen: 'Imagen',
   ListadoCuadrilla: 'ListadoCuadrilla',
-  ListadoItem: 'ListadoItem'
+  ListadoItem: 'ListadoItem',
+  Material: 'Material',
+  MaterialUsuario: 'MaterialUsuario'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -422,7 +424,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "usuario" | "rubro" | "cuadrilla" | "estado" | "historialEstado" | "tarifa" | "usuarioSistema" | "imagen" | "listadoCuadrilla" | "listadoItem"
+    modelProps: "usuario" | "rubro" | "cuadrilla" | "estado" | "historialEstado" | "tarifa" | "usuarioSistema" | "imagen" | "listadoCuadrilla" | "listadoItem" | "material" | "materialUsuario"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1166,6 +1168,154 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    Material: {
+      payload: Prisma.$MaterialPayload<ExtArgs>
+      fields: Prisma.MaterialFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.MaterialFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MaterialPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.MaterialFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MaterialPayload>
+        }
+        findFirst: {
+          args: Prisma.MaterialFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MaterialPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.MaterialFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MaterialPayload>
+        }
+        findMany: {
+          args: Prisma.MaterialFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MaterialPayload>[]
+        }
+        create: {
+          args: Prisma.MaterialCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MaterialPayload>
+        }
+        createMany: {
+          args: Prisma.MaterialCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.MaterialCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MaterialPayload>[]
+        }
+        delete: {
+          args: Prisma.MaterialDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MaterialPayload>
+        }
+        update: {
+          args: Prisma.MaterialUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MaterialPayload>
+        }
+        deleteMany: {
+          args: Prisma.MaterialDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.MaterialUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.MaterialUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MaterialPayload>[]
+        }
+        upsert: {
+          args: Prisma.MaterialUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MaterialPayload>
+        }
+        aggregate: {
+          args: Prisma.MaterialAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateMaterial>
+        }
+        groupBy: {
+          args: Prisma.MaterialGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.MaterialGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.MaterialCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.MaterialCountAggregateOutputType> | number
+        }
+      }
+    }
+    MaterialUsuario: {
+      payload: Prisma.$MaterialUsuarioPayload<ExtArgs>
+      fields: Prisma.MaterialUsuarioFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.MaterialUsuarioFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MaterialUsuarioPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.MaterialUsuarioFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MaterialUsuarioPayload>
+        }
+        findFirst: {
+          args: Prisma.MaterialUsuarioFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MaterialUsuarioPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.MaterialUsuarioFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MaterialUsuarioPayload>
+        }
+        findMany: {
+          args: Prisma.MaterialUsuarioFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MaterialUsuarioPayload>[]
+        }
+        create: {
+          args: Prisma.MaterialUsuarioCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MaterialUsuarioPayload>
+        }
+        createMany: {
+          args: Prisma.MaterialUsuarioCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.MaterialUsuarioCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MaterialUsuarioPayload>[]
+        }
+        delete: {
+          args: Prisma.MaterialUsuarioDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MaterialUsuarioPayload>
+        }
+        update: {
+          args: Prisma.MaterialUsuarioUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MaterialUsuarioPayload>
+        }
+        deleteMany: {
+          args: Prisma.MaterialUsuarioDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.MaterialUsuarioUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.MaterialUsuarioUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MaterialUsuarioPayload>[]
+        }
+        upsert: {
+          args: Prisma.MaterialUsuarioUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MaterialUsuarioPayload>
+        }
+        aggregate: {
+          args: Prisma.MaterialUsuarioAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateMaterialUsuario>
+        }
+        groupBy: {
+          args: Prisma.MaterialUsuarioGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.MaterialUsuarioGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.MaterialUsuarioCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.MaterialUsuarioCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -1328,6 +1478,33 @@ export const ListadoItemScalarFieldEnum = {
 } as const
 
 export type ListadoItemScalarFieldEnum = (typeof ListadoItemScalarFieldEnum)[keyof typeof ListadoItemScalarFieldEnum]
+
+
+export const MaterialScalarFieldEnum = {
+  id: 'id',
+  nombre: 'nombre',
+  cantidad: 'cantidad',
+  unidad: 'unidad',
+  descripcion: 'descripcion',
+  imagen: 'imagen',
+  motivo: 'motivo',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type MaterialScalarFieldEnum = (typeof MaterialScalarFieldEnum)[keyof typeof MaterialScalarFieldEnum]
+
+
+export const MaterialUsuarioScalarFieldEnum = {
+  id: 'id',
+  materialId: 'materialId',
+  usuarioId: 'usuarioId',
+  cantidad: 'cantidad',
+  motivo: 'motivo',
+  fecha: 'fecha'
+} as const
+
+export type MaterialUsuarioScalarFieldEnum = (typeof MaterialUsuarioScalarFieldEnum)[keyof typeof MaterialUsuarioScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -1583,6 +1760,8 @@ export type GlobalOmitConfig = {
   imagen?: Prisma.ImagenOmit
   listadoCuadrilla?: Prisma.ListadoCuadrillaOmit
   listadoItem?: Prisma.ListadoItemOmit
+  material?: Prisma.MaterialOmit
+  materialUsuario?: Prisma.MaterialUsuarioOmit
 }
 
 /* Types for Logging */

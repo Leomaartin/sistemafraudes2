@@ -60,7 +60,9 @@ export const ModelName = {
   UsuarioSistema: 'UsuarioSistema',
   Imagen: 'Imagen',
   ListadoCuadrilla: 'ListadoCuadrilla',
-  ListadoItem: 'ListadoItem'
+  ListadoItem: 'ListadoItem',
+  Material: 'Material',
+  MaterialUsuario: 'MaterialUsuario'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -202,6 +204,33 @@ export const ListadoItemScalarFieldEnum = {
 } as const
 
 export type ListadoItemScalarFieldEnum = (typeof ListadoItemScalarFieldEnum)[keyof typeof ListadoItemScalarFieldEnum]
+
+
+export const MaterialScalarFieldEnum = {
+  id: 'id',
+  nombre: 'nombre',
+  cantidad: 'cantidad',
+  unidad: 'unidad',
+  descripcion: 'descripcion',
+  imagen: 'imagen',
+  motivo: 'motivo',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type MaterialScalarFieldEnum = (typeof MaterialScalarFieldEnum)[keyof typeof MaterialScalarFieldEnum]
+
+
+export const MaterialUsuarioScalarFieldEnum = {
+  id: 'id',
+  materialId: 'materialId',
+  usuarioId: 'usuarioId',
+  cantidad: 'cantidad',
+  motivo: 'motivo',
+  fecha: 'fecha'
+} as const
+
+export type MaterialUsuarioScalarFieldEnum = (typeof MaterialUsuarioScalarFieldEnum)[keyof typeof MaterialUsuarioScalarFieldEnum]
 
 
 export const SortOrder = {

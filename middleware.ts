@@ -80,7 +80,8 @@ export async function middleware(req: NextRequest) {
       pathname.startsWith("/admin") ||
       pathname.startsWith("/armar-listado") ||
       pathname.startsWith("/estadisticas") ||
-      pathname.startsWith("/informe-general");
+      pathname.startsWith("/informe-general") ||
+      pathname.startsWith("/materiales");
 
     if (isAdminPage) {
       return NextResponse.redirect(new URL("/usuarios", appOrigin));
@@ -89,6 +90,7 @@ export async function middleware(req: NextRequest) {
     // Restringir llamadas a APIs exclusivas de administración
     const isAdminApi =
       pathname.startsWith("/api/importar-excel") ||
+      pathname.startsWith("/api/materiales") ||
       (pathname.startsWith("/api/cuadrillasapi") && req.method !== "GET") ||
       (pathname.startsWith("/api/estadosapi") && req.method !== "GET") ||
       (pathname.startsWith("/api/tarifasapi") && req.method !== "GET") ||

@@ -36,6 +36,7 @@ model Usuario {
   cuadrillas       Cuadrilla[]
   listadoItems     ListadoItem[]
   historialEstados HistorialEstado[]
+  materialesUsados MaterialUsuario[]
   estado           Estado?    @relation("EstadoUsuario", fields: [idEstado], references: [id])
   estadoDepto      Estado?    @relation("EstadoDepto", fields: [idEstadoDepto], references: [id])
   tarifa        Tarifa?    @relation(fields: [idTarifa], references: [id])
@@ -129,4 +130,28 @@ model ListadoItem {
   orden           Int              @default(0)
 
   @@unique([idListado, idUsuario])
+}
+
+model Material {
+  id          Int               @id @default(autoincrement())
+  nombre      String
+  cantidad    Float             @default(0)
+  unidad      String            @default("u.")
+  descripcion String?
+  imagen      String?
+  motivo      String?
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+  movimientos MaterialUsuario[]
+}
+
+model MaterialUsuario {
+  id         Int      @id @default(autoincrement())
+  materialId Int
+  material   Material @relation(fields: [materialId], references: [id], onDelete: Cascade)
+  usuarioId  Int
+  usuario    Usuario  @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  cantidad   Float
+  motivo     String
+  fecha      DateTime @default(now())
 }

@@ -26,6 +26,19 @@ export interface ImagenItem {
   usuarioId: number;
 }
 
+export interface MaterialUsadoItem {
+  id: number;
+  materialId: number;
+  cantidad: number;
+  motivo: string;
+  fecha: string | Date;
+  material: {
+    id: number;
+    nombre: string;
+    unidad: string;
+  };
+}
+
 export interface UsuarioItem {
   id: number;
   nroUsuario: string;
@@ -40,6 +53,7 @@ export interface UsuarioItem {
   fechaVto?: string | Date | null;
   idEstado: number | null;
   historialEstados?: HistorialEstadoItem[];
+  materialesUsados?: MaterialUsadoItem[];
   idTarifa: number | null;
   esDepartamento?: boolean;
   idEstadoDepto?: number | null;
@@ -69,6 +83,64 @@ function formatearFechaCorte(fecha?: string | Date | null): string {
   } catch {
     return "";
   }
+}
+
+function agruparMaterialesPorMes(items: MaterialUsadoItem[]) {
+  const mapaMeses = new Map<
+    string,
+    {
+      clave: string;
+      etiqueta: string;
+      acumulado: Map<number, { nombre: string; unidad: string; total: number }>;
+      registros: MaterialUsadoItem[];
+    }
+  >();
+
+  for (const item of items) {
+    const d = new Date(item.fecha);
+    const esValida = !isNaN(d.getTime());
+    const clave = esValida
+      ? `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`
+      : "0000-00";
+    let etiqueta = "Sin fecha";
+    if (esValida) {
+      const txt = d.toLocaleDateString("es-AR", { month: "long", year: "numeric" });
+      etiqueta = txt.charAt(0).toUpperCase() + txt.slice(1);
+    }
+
+    let grupo = mapaMeses.get(clave);
+    if (!grupo) {
+      grupo = {
+        clave,
+        etiqueta,
+        acumulado: new Map(),
+        registros: [],
+      };
+      mapaMeses.set(clave, grupo);
+    }
+
+    grupo.registros.push(item);
+
+    const prevMat = grupo.acumulado.get(item.materialId);
+    if (prevMat) {
+      prevMat.total = Number((prevMat.total + item.cantidad).toFixed(3));
+    } else {
+      grupo.acumulado.set(item.materialId, {
+        nombre: item.material?.nombre || `Material #${item.materialId}`,
+        unidad: item.material?.unidad || "u.",
+        total: item.cantidad,
+      });
+    }
+  }
+
+  return Array.from(mapaMeses.values())
+    .sort((a, b) => b.clave.localeCompare(a.clave))
+    .map((g) => ({
+      clave: g.clave,
+      etiqueta: g.etiqueta,
+      acumulado: Array.from(g.acumulado.values()),
+      registros: g.registros,
+    }));
 }
 
 function getEstadoBadgeInfo(estado?: CatalogoItem | null) {
@@ -3237,6 +3309,138 @@ export default function Home() {
                           </details>
                         );
                       })()}
+                    </div>
+                  )}
+
+                  {/* 4. MATERIALES UTILIZADOS DEBAJO DE OBSERVACIONES (SOLO SI TIENE, ACUMULADO POR MES) */}
+                  {user.materialesUsados && user.materialesUsados.length > 0 && (
+                    <div className="user-card-obs">
+                      <details
+                        className="obs-dropdown-menu"
+                        style={{
+                          background: "#f0fdf4",
+                          borderColor: "#86efac",
+                        }}
+                      >
+                        <summary
+                          className="obs-dropdown-summary"
+                          style={{ width: "100%", boxSizing: "border-box" }}
+                        >
+                          <div className="obs-dropdown-title" style={{ color: "#065f46" }}>
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3">
+                              <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
+                              <polyline points="3.27 6.96 12 12.01 20.73 6.96" />
+                              <line x1="12" y1="22.08" x2="12" y2="12" />
+                            </svg>
+                            <span>MATERIALES UTILIZADOS ({user.materialesUsados.length})</span>
+                          </div>
+                          <span
+                            className="obs-dropdown-btn"
+                            style={{
+                              background: "#ffffff",
+                              color: "#166534",
+                              borderColor: "#86efac",
+                            }}
+                          >
+                            Ver por mes ({user.materialesUsados.length})
+                            <svg className="obs-dropdown-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+                              <polyline points="6 9 12 15 18 9" />
+                            </svg>
+                          </span>
+                        </summary>
+                        <div
+                          className="obs-dropdown-content"
+                          style={{
+                            borderTopColor: "#bbf7d0",
+                            background: "#f8fafc",
+                            maxHeight: "260px",
+                          }}
+                        >
+                          <div style={{ display: "flex", flexDirection: "column", gap: "10px", paddingTop: "6px" }}>
+                            {agruparMaterialesPorMes(user.materialesUsados).map((mesGrupo) => (
+                              <div
+                                key={mesGrupo.clave}
+                                style={{
+                                  background: "#ffffff",
+                                  border: "1px solid #bbf7d0",
+                                  borderRadius: "10px",
+                                  padding: "10px 12px",
+                                  display: "flex",
+                                  flexDirection: "column",
+                                  gap: "8px",
+                                }}
+                              >
+                                <div
+                                  style={{
+                                    display: "flex",
+                                    alignItems: "center",
+                                    justifyContent: "space-between",
+                                    flexWrap: "wrap",
+                                    gap: "8px",
+                                  }}
+                                >
+                                  <span style={{ fontSize: "13px", fontWeight: 800, color: "#064e3b" }}>
+                                    📅 {mesGrupo.etiqueta}
+                                  </span>
+                                  <div style={{ display: "flex", flexWrap: "wrap", gap: "6px" }}>
+                                    {mesGrupo.acumulado.map((ac, idx) => (
+                                      <span
+                                        key={idx}
+                                        style={{
+                                          fontSize: "12px",
+                                          fontWeight: 800,
+                                          color: "#ffffff",
+                                          background: "#107c41",
+                                          padding: "2px 9px",
+                                          borderRadius: "999px",
+                                        }}
+                                      >
+                                        {ac.nombre}: {ac.total} {ac.unidad}
+                                      </span>
+                                    ))}
+                                  </div>
+                                </div>
+
+                                <div style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
+                                  {mesGrupo.registros.map((reg) => (
+                                    <div
+                                      key={reg.id}
+                                      style={{
+                                        display: "flex",
+                                        alignItems: "center",
+                                        justifyContent: "space-between",
+                                        flexWrap: "wrap",
+                                        gap: "8px",
+                                        fontSize: "12.5px",
+                                        color: "#334155",
+                                        padding: "5px 8px",
+                                        background: "#f8fafc",
+                                        borderRadius: "7px",
+                                        border: "1px solid #e2e8f0",
+                                      }}
+                                    >
+                                      <div>
+                                        <strong style={{ color: "#0f172a" }}>
+                                          {reg.material?.nombre}
+                                        </strong>{" "}
+                                        <span style={{ color: "#b91c1c", fontWeight: 800 }}>
+                                          ({reg.cantidad} {reg.material?.unidad || "u."})
+                                        </span>
+                                        {reg.motivo ? (
+                                          <span style={{ color: "#475569" }}> — {reg.motivo}</span>
+                                        ) : null}
+                                      </div>
+                                      <span style={{ fontSize: "11.5px", color: "#64748b", fontWeight: 600 }}>
+                                        {formatearFechaCorte(reg.fecha)}
+                                      </span>
+                                    </div>
+                                  ))}
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      </details>
                     </div>
                   )}
 

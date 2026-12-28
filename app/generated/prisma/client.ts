@@ -91,3 +91,13 @@ export type ListadoCuadrilla = Prisma.ListadoCuadrillaModel
  * 
  */
 export type ListadoItem = Prisma.ListadoItemModel
+/**
+ * Model Material
+ * 
+ */
+export type Material = Prisma.MaterialModel
+/**
+ * Model MaterialUsuario
+ * 
+ */
+export type MaterialUsuario = Prisma.MaterialUsuarioModel
